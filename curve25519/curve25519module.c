@@ -264,7 +264,7 @@ curve25519_module = {
     PyModuleDef_HEAD_INIT,
     "_curve",
     NULL,
-    NULL,
+    0,
     curve25519_functions,
 };
 
