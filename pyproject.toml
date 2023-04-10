@@ -32,6 +32,9 @@ dev = [
   "black>=23.1.0"
 ]
 
+[tool.setuptools.dynamic]
+version = {attr = "omemo_dr.__version__"}
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
