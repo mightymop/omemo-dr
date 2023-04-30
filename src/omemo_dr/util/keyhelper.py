@@ -3,6 +3,7 @@ from __future__ import annotations
 import binascii
 import math
 import os
+import textwrap
 import time
 
 from ..ecc.curve import Curve
@@ -94,3 +95,25 @@ class KeyHelper:
     @staticmethod
     def generateSenderKeyId() -> int:
         return KeyHelper.getRandomSequence(2147483647)
+
+
+def get_fingerprint(identity_key: IdentityKeyPair, formatted: bool = False) -> str:
+    public_key = identity_key.getPublicKey().serialize()
+    fingerprint = binascii.hexlify(public_key).decode()[2:]
+    if not formatted:
+        return fingerprint
+    fplen = len(fingerprint)
+    wordsize = fplen // 8
+    buf = ""
+    for word in range(0, fplen, wordsize):
+        buf += f"{fingerprint[word : word + wordsize]} "
+    buf = textwrap.fill(buf, width=36)
+    return buf.rstrip().upper()
+
+
+class IdentityKeyExtended(IdentityKey):
+    def __hash__(self) -> int:
+        return hash(self.publicKey.serialize())
+
+    def get_fingerprint(self, formatted: bool = False) -> str:
+        return get_fingerprint(self, formatted=formatted)

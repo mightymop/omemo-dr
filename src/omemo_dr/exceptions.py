@@ -41,3 +41,35 @@ class UntrustedIdentityException(Exception):
 
     def getIdentityKey(self) -> Any:
         return self.identityKey
+
+
+class NoDevicesFound(Exception):
+    pass
+
+
+class NoValidSessions(Exception):
+    pass
+
+
+class SelfMessage(Exception):
+    pass
+
+
+class MessageNotForDevice(Exception):
+    pass
+
+
+class DecryptionFailed(Exception):
+    pass
+
+
+class KeyExchangeMessage(Exception):
+    pass
+
+
+class InvalidMessage(Exception):
+    pass
+
+
+class DuplicateMessage(Exception):
+    pass
