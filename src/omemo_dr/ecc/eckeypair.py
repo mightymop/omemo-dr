@@ -6,11 +6,11 @@ from .ec import ECPublicKey
 
 class ECKeyPair:
     def __init__(self, public_key: ECPublicKey, private_key: DjbECPrivateKey) -> None:
-        self.public_key = public_key
-        self.private_key = private_key
+        self._public_key = public_key
+        self._private_key = private_key
 
     def get_private_key(self) -> DjbECPrivateKey:
-        return self.private_key
+        return self._private_key
 
     def get_public_key(self) -> ECPublicKey:
-        return self.public_key
+        return self._public_key

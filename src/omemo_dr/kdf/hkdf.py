@@ -24,28 +24,27 @@ class HKDF:
         salt: Optional[bytes] = None,
     ) -> bytes:
         salt = salt or bytearray(self.HASH_OUTPUT_SIZE)
-        prk = self.extract(salt, input_key_material)
-        return self.expand(prk, info, output_length)
+        prk = self._extract(salt, input_key_material)
+        return self._expand(prk, info, output_length)
 
-    def extract(self, salt: bytes, input_key_material: bytes) -> bytes:
+    def _extract(self, salt: bytes, input_key_material: bytes) -> bytes:
         mac = hmac.new(bytes(salt), digestmod=hashlib.sha256)
         mac.update(bytes(input_key_material))
         return mac.digest()
 
-    def expand(self, prk: bytes, info: bytes, output_size: int) -> bytes:
+    def _expand(self, prk: bytes, info: bytes, output_size: int) -> bytes:
         iterations = int(math.ceil(float(output_size) / float(self.HASH_OUTPUT_SIZE)))
         mixin = bytearray()
         results = bytearray()
         remaining_bytes = output_size
 
         for i in range(
-            self.get_iteration_start_offset(),
-            iterations + self.get_iteration_start_offset(),
+            self._get_iteration_start_offset(),
+            iterations + self._get_iteration_start_offset(),
         ):
             mac = hmac.new(prk, digestmod=hashlib.sha256)
             mac.update(bytes(mixin))
-            if info is not None:
-                mac.update(bytes(info))
+            mac.update(bytes(info))
             updateChr = chr(i % 256)
             mac.update(updateChr.encode())
 
@@ -57,7 +56,7 @@ class HKDF:
 
         return bytes(results)
 
-    def get_iteration_start_offset(self) -> int:
+    def _get_iteration_start_offset(self) -> int:
         if self.session_version == 2:
             return 0
         return 1
