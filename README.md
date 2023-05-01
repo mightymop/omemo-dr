@@ -24,16 +24,16 @@ At install time, a libaxolotl client needs to generate its identity keys, regist
 prekeys.
 
 ```python
-    identityKeyPair = KeyHelper.generateIdentityKeyPair()
-    registrationId  = KeyHelper.generateRegistrationId()
-    preKeys         = KeyHelper.generatePreKeys(startId, 100)
-    lastResortKey   = KeyHelper.generateLastResortKey()
-    signedPreKey    = KeyHelper.generateSignedPreKey(identityKeyPair, 5)
+    identity_key_pair = KeyHelper.generate_identity_key_pair()
+    registration_id   = KeyHelper.generate_registration_id()
+    pre_keys          = KeyHelper.generate_pre_keys(start_id, 100)
+    last_resort_key   = KeyHelper.generate_last_resort_key()
+    signed_pre_key    = KeyHelper.generate_signed_pre_key(identity_key_pair, 5)
 
-    #Store identityKeyPair somewhere durable and safe.
-    #Store registrationId somewhere durable and safe.
+    #Store identity_key_pair somewhere durable and safe.
+    #Store registration_id somewhere durable and safe.
 
-    #Store preKeys in PreKeyStore.
+    #Store pre_keys in PreKeyStore.
     #Store signed prekey in SignedPreKeyStore.
 ```
 
@@ -47,14 +47,14 @@ Once this is implemented, building a session is fairly straightforward:
 ```python
 store      = MyStore()
 
-# Instantiate a SessionBuilder for a remote recipientId + deviceId tuple.
-sessionBuilder = SessionBuilder(store, recipientId, deviceId)
+# Instantiate a SessionBuilder for a remote recipient_id + device_id tuple.
+session_builder = SessionBuilder(store, recipient_id, device_id)
 
 # Build a session with a PreKey retrieved from the server.
-sessionBuilder.process(retrievedPreKey)
+sessionBuilder.process(retrieved_pre_key)
 
-sessionCipher = SessionCipher(store, recipientId, deviceId)
-message       = sessionCipher.encrypt("Hello world!")
+session_cipher = SessionCipher(store, recipient_id, device_id)
+message        = session_cipher.encrypt("Hello world!")
 
 deliver(message.serialize())
 ```

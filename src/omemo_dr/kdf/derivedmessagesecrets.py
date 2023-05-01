@@ -11,15 +11,15 @@ class DerivedMessageSecrets:
         keys = ByteUtil.split(
             okm, self.CIPHER_KEY_LENGTH, self.MAC_KEY_LENGTH, self.IV_LENGTH
         )
-        self.cipherKey = keys[0]  # AES
-        self.macKey = keys[1]  # sha256
+        self.cipher_key = keys[0]  # AES
+        self.mac_key = keys[1]  # sha256
         self.iv = keys[2]
 
     def get_cipher_key(self) -> bytes:
-        return self.cipherKey
+        return self.cipher_key
 
     def get_mac_key(self) -> bytes:
-        return self.macKey
+        return self.mac_key
 
     def get_iv(self) -> bytes:
         return self.iv

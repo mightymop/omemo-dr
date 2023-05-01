@@ -86,7 +86,7 @@ class OMEMOSession:
             ik,
         )
 
-        session.processPreKeyBundle(prekey_bundle)
+        session.process_pre_key_bundle(prekey_bundle)
         self._get_session_cipher(jid, device_id)
 
     @property
@@ -283,7 +283,7 @@ class OMEMOSession:
             raise Exception("Received Pre Key Message without PreKey => %s" % jid)
 
         session_cipher = self._get_session_cipher(jid, device)
-        key = session_cipher.decryptPkmsg(pre_key_message)
+        key = session_cipher.decrypt_pkmsg(pre_key_message)
 
         identity_key = pre_key_message.get_identity_key()
         trust = self._get_trust_from_identity_key(jid, identity_key)
@@ -302,7 +302,7 @@ class OMEMOSession:
         message = WhisperMessage.from_bytes(key)
 
         session_cipher = self._get_session_cipher(jid, device)
-        key = session_cipher.decryptMsg(message)
+        key = session_cipher.decrypt_msg(message)
 
         identity_key = self._get_identity_key_from_device(jid, device)
         trust = self._get_trust_from_identity_key(jid, identity_key)

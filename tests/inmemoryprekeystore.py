@@ -6,18 +6,18 @@ class InMemoryPreKeyStore:
     def __init__(self) -> None:
         self.store: dict[int, bytes] = {}
 
-    def load_pre_key(self, preKeyId) -> PreKeyRecord:
-        if preKeyId not in self.store:
+    def load_pre_key(self, pre_key_id) -> PreKeyRecord:
+        if pre_key_id not in self.store:
             raise InvalidKeyIdException("No such prekeyRecord!")
 
-        return PreKeyRecord.from_bytes(self.store[preKeyId])
+        return PreKeyRecord.from_bytes(self.store[pre_key_id])
 
-    def store_pre_key(self, preKeyId: int, preKeyRecord: PreKeyRecord) -> None:
-        self.store[preKeyId] = preKeyRecord.serialize()
+    def store_pre_key(self, pre_key_id: int, pre_key_record: PreKeyRecord) -> None:
+        self.store[pre_key_id] = pre_key_record.serialize()
 
-    def contains_pre_key(self, preKeyId: int) -> bool:
-        return preKeyId in self.store
+    def contains_pre_key(self, pre_key_id: int) -> bool:
+        return pre_key_id in self.store
 
-    def remove_pre_key(self, preKeyId: int) -> None:
-        if preKeyId in self.store:
-            del self.store[preKeyId]
+    def remove_pre_key(self, pre_key_id: int) -> None:
+        if pre_key_id in self.store:
+            del self.store[pre_key_id]

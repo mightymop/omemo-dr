@@ -24,14 +24,14 @@ class Curve:
         return curve.generate_private_key(rand)
 
     @staticmethod
-    def _generate_public_key(privateKey: bytes) -> bytes:
-        return curve.generate_public_key(privateKey)
+    def _generate_public_key(private_key: bytes) -> bytes:
+        return curve.generate_public_key(private_key)
 
     @staticmethod
     def generate_key_pair() -> ECKeyPair:
-        privateKey = Curve._generate_private_key()
-        publicKey = Curve._generate_public_key(privateKey)
-        return ECKeyPair(CurvePublicKey(publicKey), DjbECPrivateKey(privateKey))
+        private_key = Curve._generate_private_key()
+        public_key = Curve._generate_public_key(private_key)
+        return ECKeyPair(CurvePublicKey(public_key), DjbECPrivateKey(private_key))
 
     @staticmethod
     def decode_point(
@@ -57,33 +57,33 @@ class Curve:
 
     @staticmethod
     def calculate_agreement(
-        publicKey: CurvePublicKey, privateKey: DjbECPrivateKey
+        public_key: CurvePublicKey, private_key: DjbECPrivateKey
     ) -> bytes:
         return curve.calculate_agreement(
-            privateKey.get_private_key(), publicKey.get_bytes()
+            private_key.get_private_key(), public_key.get_bytes()
         )
 
     @staticmethod
     def verify_signature(
-        ecPublicSigningKey: Union[CurvePublicKey, EdPublicKey],
+        ec_public_signing_key: Union[CurvePublicKey, EdPublicKey],
         message: bytes,
         signature: bytes,
     ) -> bool:
-        if isinstance(ecPublicSigningKey, CurvePublicKey):
+        if isinstance(ec_public_signing_key, CurvePublicKey):
             result = curve.verify_signature_curve(
-                ecPublicSigningKey.get_bytes(), message, signature
+                ec_public_signing_key.get_bytes(), message, signature
             )
         else:
             result = curve.verify_signature_ed(
-                ecPublicSigningKey.get_bytes(), message, signature
+                ec_public_signing_key.get_bytes(), message, signature
             )
         return result == 0
 
     @staticmethod
     def calculate_signature(
-        privateSigningKey: DjbECPrivateKey, message: bytes
+        private_signing_key: DjbECPrivateKey, message: bytes
     ) -> bytes:
         rand = os.urandom(64)
         return curve.calculate_signature(
-            rand, privateSigningKey.get_private_key(), message
+            rand, private_signing_key.get_private_key(), message
         )

@@ -5,12 +5,12 @@ from .ec import ECPublicKey
 
 
 class ECKeyPair:
-    def __init__(self, publicKey: ECPublicKey, privateKey: DjbECPrivateKey) -> None:
-        self.publicKey = publicKey
-        self.privateKey = privateKey
+    def __init__(self, public_key: ECPublicKey, private_key: DjbECPrivateKey) -> None:
+        self.public_key = public_key
+        self.private_key = private_key
 
     def get_private_key(self) -> DjbECPrivateKey:
-        return self.privateKey
+        return self.private_key
 
     def get_public_key(self) -> ECPublicKey:
-        return self.publicKey
+        return self.public_key

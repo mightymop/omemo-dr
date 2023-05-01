@@ -28,22 +28,22 @@ class ChainKey:
         return ChainKey(self.kdf, nextKey, self.index + 1)
 
     def get_message_keys(self) -> MessageKeys:
-        if self.kdf.sessionVersion <= 3:
+        if self.kdf.session_version <= 3:
             domain_separator = "WhisperMessageKeys"
         else:
             domain_separator = "OMEMO Message Key Material"
 
-        inputKeyMaterial = self.get_base_material(self.__class__.MESSAGE_KEY_SEED)
-        keyMaterialBytes = self.kdf.derive_secrets(
-            inputKeyMaterial,
+        input_key_material = self.get_base_material(self.__class__.MESSAGE_KEY_SEED)
+        key_material_bytes = self.kdf.derive_secrets(
+            input_key_material,
             bytearray(domain_separator.encode()),
             DerivedMessageSecrets.SIZE,
         )
-        keyMaterial = DerivedMessageSecrets(keyMaterialBytes)
+        key_material = DerivedMessageSecrets(key_material_bytes)
         return MessageKeys(
-            keyMaterial.get_cipher_key(),
-            keyMaterial.get_mac_key(),
-            keyMaterial.get_iv(),
+            key_material.get_cipher_key(),
+            key_material.get_mac_key(),
+            key_material.get_iv(),
             self.index,
         )
 

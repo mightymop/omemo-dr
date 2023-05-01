@@ -5,24 +5,24 @@ class InMemorySessionStore:
     def __init__(self):
         self.sessions: dict[tuple[str, int], bytes] = {}
 
-    def load_session(self, recipientId: str, deviceId: int) -> SessionRecord:
-        if self.contains_session(recipientId, deviceId):
-            return SessionRecord(serialized=self.sessions[(recipientId, deviceId)])
+    def load_session(self, recipient_id: str, device_id: int) -> SessionRecord:
+        if self.contains_session(recipient_id, device_id):
+            return SessionRecord(serialized=self.sessions[(recipient_id, device_id)])
         else:
             return SessionRecord()
 
     def store_session(
-        self, recipientId: str, deviceId: int, sessionRecord: SessionRecord
+        self, recipient_id: str, device_id: int, session_record: SessionRecord
     ) -> None:
-        self.sessions[(recipientId, deviceId)] = sessionRecord.serialize()
+        self.sessions[(recipient_id, device_id)] = session_record.serialize()
 
-    def contains_session(self, recipientId: str, deviceId: int) -> bool:
-        return (recipientId, deviceId) in self.sessions
+    def contains_session(self, recipient_id: str, device_id: int) -> bool:
+        return (recipient_id, device_id) in self.sessions
 
-    def delete_session(self, recipientId: str, deviceId: int) -> None:
-        del self.sessions[(recipientId, deviceId)]
+    def delete_session(self, recipient_id: str, device_id: int) -> None:
+        del self.sessions[(recipient_id, device_id)]
 
-    def delete_all_sessions(self, recipientId: str) -> None:
+    def delete_all_sessions(self, recipient_id: str) -> None:
         for k in self.sessions.keys():
-            if k[0] == recipientId:
+            if k[0] == recipient_id:
                 del self.sessions[k]

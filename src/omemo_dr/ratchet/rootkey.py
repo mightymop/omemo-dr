@@ -18,26 +18,27 @@ class RootKey:
 
     def create_chain(
         self,
-        ECPublicKey_theirRatchetKey: CurvePublicKey,
-        ECKeyPair_ourRatchetKey: ECKeyPair,
+        ec_public_key_their_ratchet_key: CurvePublicKey,
+        ec_key_pair_our_ratchet_key: ECKeyPair,
     ) -> tuple[RootKey, ChainKey]:
-        if self.kdf.sessionVersion <= 3:
+        if self.kdf.session_version <= 3:
             domain_separator = "WhisperRatchet"
         else:
             domain_separator = "OMEMO Root Chain"
 
-        sharedSecret = Curve.calculate_agreement(
-            ECPublicKey_theirRatchetKey, ECKeyPair_ourRatchetKey.get_private_key()
+        shared_secret = Curve.calculate_agreement(
+            ec_public_key_their_ratchet_key,
+            ec_key_pair_our_ratchet_key.get_private_key(),
         )
 
-        derivedSecretBytes = self.kdf.derive_secrets(
-            sharedSecret,
+        derived_secret_bytes = self.kdf.derive_secrets(
+            shared_secret,
             domain_separator.encode(),
             DerivedRootSecrets.SIZE,
             salt=self.key,
         )
 
-        derivedSecrets = DerivedRootSecrets(derivedSecretBytes)
-        newRootKey = RootKey(self.kdf, derivedSecrets.get_root_key())
-        newChainKey = ChainKey(self.kdf, derivedSecrets.get_chain_key(), 0)
-        return (newRootKey, newChainKey)
+        derived_secrets = DerivedRootSecrets(derived_secret_bytes)
+        new_root_key = RootKey(self.kdf, derived_secrets.get_root_key())
+        new_chain_key = ChainKey(self.kdf, derived_secrets.get_chain_key(), 0)
+        return (new_root_key, new_chain_key)

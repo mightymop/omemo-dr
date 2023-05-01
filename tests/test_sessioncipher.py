@@ -15,58 +15,59 @@ from .inmemorystore import InMemoryStore
 
 class SessionCipherTest(unittest.TestCase):
     def test_basic_session_v3(self):
-        aliceSessionRecord = SessionRecord()
-        bobSessionRecord = SessionRecord()
+        alice_session_record = SessionRecord()
+        bob_session_record = SessionRecord()
         self.initialize_sessions_v3(
-            aliceSessionRecord.get_session_state(), bobSessionRecord.get_session_state()
+            alice_session_record.get_session_state(),
+            bob_session_record.get_session_state(),
         )
-        self.run_interaction(aliceSessionRecord, bobSessionRecord)
+        self.run_interaction(alice_session_record, bob_session_record)
 
-    def run_interaction(self, aliceSessionRecord, bobSessionRecord):
-        aliceStore = InMemoryStore()
-        bobStore = InMemoryStore()
+    def run_interaction(self, alice_session_record, bob_session_record):
+        alice_store = InMemoryStore()
+        bob_store = InMemoryStore()
 
-        aliceStore.store_session(2, 1, aliceSessionRecord)
-        bobStore.store_session(3, 1, bobSessionRecord)
+        alice_store.store_session(2, 1, alice_session_record)
+        bob_store.store_session(3, 1, bob_session_record)
 
-        aliceCipher = SessionCipher(aliceStore, 2, 1)
-        bobCipher = SessionCipher(bobStore, 3, 1)
+        alice_cipher = SessionCipher(alice_store, 2, 1)
+        bob_cipher = SessionCipher(bob_store, 3, 1)
 
-        alicePlaintext = "This is a plaintext message."
-        message = aliceCipher.encrypt(alicePlaintext)
-        bobPlaintext = bobCipher.decrypt_msg(
+        alice_plaintext = "This is a plaintext message."
+        message = alice_cipher.encrypt(alice_plaintext)
+        bob_plaintext = bob_cipher.decrypt_msg(
             WhisperMessage.from_bytes(message.serialize())
         )
 
-        bobPlaintext = bobPlaintext.decode()
-        self.assertEqual(alicePlaintext, bobPlaintext)
+        bob_plaintext = bob_plaintext.decode()
+        self.assertEqual(alice_plaintext, bob_plaintext)
 
-        bobReply = "This is a message from Bob."
-        reply = bobCipher.encrypt(bobReply)
-        receivedReply = aliceCipher.decrypt_msg(
+        bob_reply = "This is a message from Bob."
+        reply = bob_cipher.encrypt(bob_reply)
+        received_reply = alice_cipher.decrypt_msg(
             WhisperMessage.from_bytes(reply.serialize())
         )
-        receivedReply = receivedReply.decode()
+        received_reply = received_reply.decode()
 
-        self.assertEqual(bobReply, receivedReply)
+        self.assertEqual(bob_reply, received_reply)
 
-        aliceCiphertextMessages = []
-        alicePlaintextMessages = []
+        alice_ciphertext_messages = []
+        alice_plaintext_messages = []
 
         for i in range(0, 50):
-            alicePlaintextMessages.append("смерть за смерть %s" % i)
-            aliceCiphertextMessages.append(
-                aliceCipher.encrypt("смерть за смерть %s" % i)
+            alice_plaintext_messages.append("смерть за смерть %s" % i)
+            alice_ciphertext_messages.append(
+                alice_cipher.encrypt("смерть за смерть %s" % i)
             )
 
         # shuffle(aliceCiphertextMessages)
         # shuffle(alicePlaintextMessages)
 
-        for i in range(0, int(len(aliceCiphertextMessages) / 2)):
-            receivedPlaintext = bobCipher.decrypt_msg(
-                WhisperMessage.from_bytes(aliceCiphertextMessages[i].serialize())
+        for i in range(0, int(len(alice_ciphertext_messages) / 2)):
+            received_plaintext = bob_cipher.decrypt_msg(
+                WhisperMessage.from_bytes(alice_ciphertext_messages[i].serialize())
             )
-            self.assertEqual(receivedPlaintext.decode(), alicePlaintextMessages[i])
+            self.assertEqual(received_plaintext.decode(), alice_plaintext_messages[i])
 
         """
 
@@ -99,94 +100,98 @@ class SessionCipherTest(unittest.TestCase):
     }
         """
 
-    def initialize_sessions_v2(self, aliceSessionState, bobSessionState):
-        aliceIdentityKeyPair = Curve.generate_key_pair()
-        aliceIdentityKey = IdentityKeyPair.new(
-            IdentityKey(aliceIdentityKeyPair.get_public_key()),
-            aliceIdentityKeyPair.get_private_key(),
+    def initialize_sessions_v2(self, alice_session_state, bob_session_state):
+        alice_identity_key_pair = Curve.generate_key_pair()
+        alice_identity_key = IdentityKeyPair.new(
+            IdentityKey(alice_identity_key_pair.get_public_key()),
+            alice_identity_key_pair.get_private_key(),
         )
-        aliceBaseKey = Curve.generate_key_pair()
+        alice_base_key = Curve.generate_key_pair()
         # aliceEphemeralKey = Curve.generateKeyPair()
 
-        bobIdentityKeyPair = Curve.generate_key_pair()
-        bobIdentityKey = IdentityKeyPair.new(
-            IdentityKey(bobIdentityKeyPair.get_public_key()),
-            bobIdentityKeyPair.get_private_key(),
+        bob_identity_key_pair = Curve.generate_key_pair()
+        bob_identity_key = IdentityKeyPair.new(
+            IdentityKey(bob_identity_key_pair.get_public_key()),
+            bob_identity_key_pair.get_private_key(),
         )
-        bobBaseKey = Curve.generate_key_pair()
-        bobEphemeralKey = bobBaseKey
+        bob_base_key = Curve.generate_key_pair()
+        bob_ephemeral_key = bob_base_key
 
-        aliceParameters = (
+        alice_parameters = (
             AliceAxolotlParameters.new_builder()
-            .set_our_identity_key(aliceIdentityKey)
-            .set_our_base_key(aliceBaseKey)
-            .set_their_identity_key(bobIdentityKey.get_public_key())
-            .set_their_signed_pre_key(bobEphemeralKey.get_public_key())
-            .set_their_ratchet_key(bobEphemeralKey.get_public_key())
+            .set_our_identity_key(alice_identity_key)
+            .set_our_base_key(alice_base_key)
+            .set_their_identity_key(bob_identity_key.get_public_key())
+            .set_their_signed_pre_key(bob_ephemeral_key.get_public_key())
+            .set_their_ratchet_key(bob_ephemeral_key.get_public_key())
             .set_their_one_time_pre_key(None)
             .create()
         )
 
-        bobParameters = (
+        bob_parameters = (
             BobAxolotlParameters.new_builder()
-            .set_our_identity_key(bobIdentityKey)
+            .set_our_identity_key(bob_identity_key)
             .set_our_one_time_pre_key(None)
-            .set_our_ratchet_key(bobEphemeralKey)
-            .set_our_signed_pre_key(bobBaseKey)
-            .set_their_base_key(aliceBaseKey.get_public_key())
-            .set_their_identity_key(aliceIdentityKey.get_public_key())
+            .set_our_ratchet_key(bob_ephemeral_key)
+            .set_our_signed_pre_key(bob_base_key)
+            .set_their_base_key(alice_base_key.get_public_key())
+            .set_their_identity_key(alice_identity_key.get_public_key())
             .create()
         )
 
         RatchetingSession.initialize_session_as_alice(
-            aliceSessionState, 2, aliceParameters
+            alice_session_state, 2, alice_parameters
         )
-        RatchetingSession.initialize_session_as_bob(bobSessionState, 2, bobParameters)
+        RatchetingSession.initialize_session_as_bob(
+            bob_session_state, 2, bob_parameters
+        )
 
-    def initialize_sessions_v3(self, aliceSessionState, bobSessionState):
-        aliceIdentityKeyPair = Curve.generate_key_pair()
-        aliceIdentityKey = IdentityKeyPair.new(
-            IdentityKey(aliceIdentityKeyPair.get_public_key()),
-            aliceIdentityKeyPair.get_private_key(),
+    def initialize_sessions_v3(self, alice_session_state, bob_session_state):
+        alice_identity_key_pair = Curve.generate_key_pair()
+        alice_identity_key = IdentityKeyPair.new(
+            IdentityKey(alice_identity_key_pair.get_public_key()),
+            alice_identity_key_pair.get_private_key(),
         )
-        aliceBaseKey = Curve.generate_key_pair()
+        alice_base_key = Curve.generate_key_pair()
         # aliceEphemeralKey = Curve.generate_key_pair()
 
         # alicePreKey = aliceBaseKey
 
-        bobIdentityKeyPair = Curve.generate_key_pair()
-        bobIdentityKey = IdentityKeyPair.new(
-            IdentityKey(bobIdentityKeyPair.get_public_key()),
-            bobIdentityKeyPair.get_private_key(),
+        bob_identity_key_pair = Curve.generate_key_pair()
+        bob_identity_key = IdentityKeyPair.new(
+            IdentityKey(bob_identity_key_pair.get_public_key()),
+            bob_identity_key_pair.get_private_key(),
         )
-        bobBaseKey = Curve.generate_key_pair()
-        bobEphemeralKey = bobBaseKey
+        bob_base_key = Curve.generate_key_pair()
+        bob_ephemeral_key = bob_base_key
 
         # bobPreKey = Curve.generate_key_pair()
 
-        aliceParameters = (
+        alice_parameters = (
             AliceAxolotlParameters.new_builder()
-            .set_our_base_key(aliceBaseKey)
-            .set_our_identity_key(aliceIdentityKey)
+            .set_our_base_key(alice_base_key)
+            .set_our_identity_key(alice_identity_key)
             .set_their_one_time_pre_key(None)
-            .set_their_ratchet_key(bobEphemeralKey.get_public_key())
-            .set_their_signed_pre_key(bobBaseKey.get_public_key())
-            .set_their_identity_key(bobIdentityKey.get_public_key())
+            .set_their_ratchet_key(bob_ephemeral_key.get_public_key())
+            .set_their_signed_pre_key(bob_base_key.get_public_key())
+            .set_their_identity_key(bob_identity_key.get_public_key())
             .create()
         )
 
-        bobParameters = (
+        bob_parameters = (
             BobAxolotlParameters.new_builder()
-            .set_our_ratchet_key(bobEphemeralKey)
-            .set_our_signed_pre_key(bobBaseKey)
+            .set_our_ratchet_key(bob_ephemeral_key)
+            .set_our_signed_pre_key(bob_base_key)
             .set_our_one_time_pre_key(None)
-            .set_our_identity_key(bobIdentityKey)
-            .set_their_identity_key(aliceIdentityKey.get_public_key())
-            .set_their_base_key(aliceBaseKey.get_public_key())
+            .set_our_identity_key(bob_identity_key)
+            .set_their_identity_key(alice_identity_key.get_public_key())
+            .set_their_base_key(alice_base_key.get_public_key())
             .create()
         )
 
         RatchetingSession.initialize_session_as_alice(
-            aliceSessionState, 3, aliceParameters
+            alice_session_state, 3, alice_parameters
         )
-        RatchetingSession.initialize_session_as_bob(bobSessionState, 3, bobParameters)
+        RatchetingSession.initialize_session_as_bob(
+            bob_session_state, 3, bob_parameters
+        )

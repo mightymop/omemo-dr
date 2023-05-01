@@ -99,8 +99,8 @@ class HKDFTest(unittest.TestCase):
             ]
         )
 
-        actualOutput = HKDF(3).derive_secrets(ikm, info, 42, salt=salt)
-        self.assertEqual(okm, actualOutput)
+        actual_output = HKDF(3).derive_secrets(ikm, info, 42, salt=salt)
+        self.assertEqual(okm, actual_output)
 
     def test_vector_long_v3(self):
         ikm = bytearray(
@@ -445,8 +445,8 @@ class HKDFTest(unittest.TestCase):
             ]
         )
 
-        actualOutput = HKDF(3).derive_secrets(ikm, info, 82, salt=salt)
-        self.assertEqual(okm, actualOutput)
+        actual_output = HKDF(3).derive_secrets(ikm, info, 82, salt=salt)
+        self.assertEqual(okm, actual_output)
 
     def test_vector_v3_2(self):
         ikm = bytearray(
@@ -565,5 +565,5 @@ class HKDFTest(unittest.TestCase):
             ]
         )
 
-        actualOutput = HKDF(2).derive_secrets(ikm, info, 64, salt=salt)
-        self.assertEqual(okm, actualOutput)
+        actual_output = HKDF(2).derive_secrets(ikm, info, 64, salt=salt)
+        self.assertEqual(okm, actual_output)

@@ -27,111 +27,113 @@ logger = logging.getLogger(__name__)
 
 
 class SessionCipher:
-    def __init__(self, store: Store, recipientId: str, deviceId: int) -> None:
+    def __init__(self, store: Store, recipient_id: str, device_id: int) -> None:
         self._store = store
-        self.recipientId = recipientId
-        self.deviceId = deviceId
-        self.sessionBuilder = SessionBuilder(
+        self.recipient_id = recipient_id
+        self.device_id = device_id
+        self.session_builder = SessionBuilder(
             store,
-            recipientId,
-            deviceId,
+            recipient_id,
+            device_id,
         )
 
     def encrypt(
-        self, paddedMessage: Union[bytes, str]
+        self, padded_message: Union[bytes, str]
     ) -> Union[WhisperMessage, PreKeyWhisperMessage]:
-        if isinstance(paddedMessage, str):
-            paddedMessage = paddedMessage.encode()
+        if isinstance(padded_message, str):
+            padded_message = padded_message.encode()
 
-        paddedMessage = bytearray(paddedMessage)
+        padded_message = bytearray(padded_message)
 
-        sessionRecord = self._store.load_session(self.recipientId, self.deviceId)
-        sessionState = sessionRecord.get_session_state()
-        chainKey = sessionState.get_sender_chain_key()
-        messageKeys = chainKey.get_message_keys()
-        senderEphemeral = sessionState.get_sender_ratchet_key()
-        previousCounter = sessionState.get_previous_counter()
-        sessionVersion = sessionState.get_session_version()
+        session_record = self._store.load_session(self.recipient_id, self.device_id)
+        session_state = session_record.get_session_state()
+        chain_key = session_state.get_sender_chain_key()
+        message_keys = chain_key.get_message_keys()
+        sender_ephemeral = session_state.get_sender_ratchet_key()
+        previous_counter = session_state.get_previous_counter()
+        session_version = session_state.get_session_version()
 
-        ciphertextBody = self.get_ciphertext(sessionVersion, messageKeys, paddedMessage)
-
-        ciphertextMessage = WhisperMessage.new(
-            sessionVersion,
-            messageKeys.get_mac_key(),
-            senderEphemeral,
-            chainKey.get_index(),
-            previousCounter,
-            ciphertextBody,
-            sessionState.get_local_identity_key(),
-            sessionState.get_remote_identity_key(),
+        ciphertext_body = self.get_ciphertext(
+            session_version, message_keys, padded_message
         )
 
-        if sessionState.has_unacknowledged_pre_key_message():
-            items = sessionState.get_unacknowledged_pre_key_message_items()
-            localRegistrationid = sessionState.get_local_registration_id()
+        ciphertext_message = WhisperMessage.new(
+            session_version,
+            message_keys.get_mac_key(),
+            sender_ephemeral,
+            chain_key.get_index(),
+            previous_counter,
+            ciphertext_body,
+            session_state.get_local_identity_key(),
+            session_state.get_remote_identity_key(),
+        )
 
-            ciphertextMessage = PreKeyWhisperMessage.new(
-                sessionVersion,
-                localRegistrationid,
+        if session_state.has_unacknowledged_pre_key_message():
+            items = session_state.get_unacknowledged_pre_key_message_items()
+            local_registrationid = session_state.get_local_registration_id()
+
+            ciphertext_message = PreKeyWhisperMessage.new(
+                session_version,
+                local_registrationid,
                 items.get_pre_key_id(),
                 items.get_signed_pre_key_id(),
                 items.get_base_key(),
-                sessionState.get_local_identity_key(),
-                ciphertextMessage,
+                session_state.get_local_identity_key(),
+                ciphertext_message,
             )
 
-        sessionState.set_sender_chain_key(chainKey.get_next_chain_key())
-        self._store.store_session(self.recipientId, self.deviceId, sessionRecord)
+        session_state.set_sender_chain_key(chain_key.get_next_chain_key())
+        self._store.store_session(self.recipient_id, self.device_id, session_record)
 
-        return ciphertextMessage
+        return ciphertext_message
 
     def decrypt_msg(self, ciphertext: WhisperMessage) -> bytes:
-        if not self._store.contains_session(self.recipientId, self.deviceId):
+        if not self._store.contains_session(self.recipient_id, self.device_id):
             raise NoSessionException(
-                "No session for: %s, %s" % (self.recipientId, self.deviceId)
+                "No session for: %s, %s" % (self.recipient_id, self.device_id)
             )
 
-        sessionRecord = self._store.load_session(self.recipientId, self.deviceId)
-        plaintext = self.decrypt_with_session_record(sessionRecord, ciphertext)
+        session_record = self._store.load_session(self.recipient_id, self.device_id)
+        plaintext = self.decrypt_with_session_record(session_record, ciphertext)
 
-        self._store.store_session(self.recipientId, self.deviceId, sessionRecord)
+        self._store.store_session(self.recipient_id, self.device_id, session_record)
 
         return plaintext
 
     def decrypt_pkmsg(self, ciphertext: PreKeyWhisperMessage) -> bytes:
-        sessionRecord = self._store.load_session(self.recipientId, self.deviceId)
-        unsignedPreKeyId = self.sessionBuilder.process(sessionRecord, ciphertext)
+        session_record = self._store.load_session(self.recipient_id, self.device_id)
+        unsigned_pre_key_id = self.session_builder.process(session_record, ciphertext)
         plaintext = self.decrypt_with_session_record(
-            sessionRecord, ciphertext.get_whisper_message()
+            session_record, ciphertext.get_whisper_message()
         )
 
-        self._store.store_session(self.recipientId, self.deviceId, sessionRecord)
+        self._store.store_session(self.recipient_id, self.device_id, session_record)
 
-        if unsignedPreKeyId is not None:
-            self._store.remove_pre_key(unsignedPreKeyId)
+        if unsigned_pre_key_id is not None:
+            self._store.remove_pre_key(unsigned_pre_key_id)
 
         return plaintext
 
     def decrypt_with_session_record(
-        self, sessionRecord: SessionRecord, cipherText: WhisperMessage
+        self, session_record: SessionRecord, cipher_text: WhisperMessage
     ) -> bytes:
-        previousStates = sessionRecord.get_previous_session_states()
+        previous_states = session_record.get_previous_session_states()
         exceptions: list[Exception] = []
         try:
-            sessionState = SessionState(sessionRecord.get_session_state())
-            plaintext = self.decrypt_with_session_state(sessionState, cipherText)
-            sessionRecord.set_state(sessionState)
+            session_state = SessionState(session_record.get_session_state())
+            plaintext = self.decrypt_with_session_state(session_state, cipher_text)
+            session_record.set_state(session_state)
             return plaintext
         except InvalidMessageException as e:
             exceptions.append(e)
 
-        for i in range(0, len(previousStates)):
-            previousState = previousStates[i]
+        for i in range(0, len(previous_states)):
+            previous_state = previous_states[i]
             try:
-                promotedState = SessionState(previousState)
-                plaintext = self.decrypt_with_session_state(promotedState, cipherText)
-                previousStates.pop(i)
-                sessionRecord.promote_state(promotedState)
+                promotedState = SessionState(previous_state)
+                plaintext = self.decrypt_with_session_state(promotedState, cipher_text)
+                previous_states.pop(i)
+                session_record.promote_state(promotedState)
                 return plaintext
             except InvalidMessageException as e:
                 exceptions.append(e)
@@ -139,103 +141,107 @@ class SessionCipher:
         raise InvalidMessageException("No valid sessions", exceptions)
 
     def decrypt_with_session_state(
-        self, sessionState: SessionState, ciphertextMessage: WhisperMessage
+        self, session_state: SessionState, ciphertext_message: WhisperMessage
     ) -> bytes:
-        if not sessionState.has_sender_chain():
+        if not session_state.has_sender_chain():
             raise InvalidMessageException("Uninitialized session!")
 
-        messageVersion = ciphertextMessage.get_message_version()
-        if messageVersion != sessionState.get_session_version():
+        message_version = ciphertext_message.get_message_version()
+        if message_version != session_state.get_session_version():
             raise InvalidMessageException(
                 "Message version %s, but session version %s"
                 % (
-                    ciphertextMessage.get_message_version,
-                    sessionState.get_session_version(),
+                    ciphertext_message.get_message_version,
+                    session_state.get_session_version(),
                 )
             )
 
-        theirEphemeral = ciphertextMessage.get_sender_ratchet_key()
-        counter = ciphertextMessage.get_counter()
-        chainKey = self.get_or_create_chain_key(sessionState, theirEphemeral)
-        messageKeys = self.get_or_create_message_keys(
-            sessionState, theirEphemeral, chainKey, counter
+        their_ephemeral = ciphertext_message.get_sender_ratchet_key()
+        counter = ciphertext_message.get_counter()
+        chain_key = self.get_or_create_chain_key(session_state, their_ephemeral)
+        message_keys = self.get_or_create_message_keys(
+            session_state, their_ephemeral, chain_key, counter
         )
 
-        ciphertextMessage.verify_mac(
-            sessionState.get_remote_identity_key(),
-            sessionState.get_local_identity_key(),
-            messageKeys.get_mac_key(),
+        ciphertext_message.verify_mac(
+            session_state.get_remote_identity_key(),
+            session_state.get_local_identity_key(),
+            message_keys.get_mac_key(),
         )
 
         plaintext = self.get_plaintext(
-            messageVersion, messageKeys, ciphertextMessage.get_body()
+            message_version, message_keys, ciphertext_message.get_body()
         )
-        sessionState.clear_unacknowledged_pre_key_message()
+        session_state.clear_unacknowledged_pre_key_message()
 
         return plaintext
 
     def get_or_create_chain_key(
-        self, sessionState: SessionState, ECPublickKey_theirEphemeral: CurvePublicKey
+        self,
+        session_state: SessionState,
+        ec_publick_key_their_ephemeral: CurvePublicKey,
     ) -> ChainKey:
-        theirEphemeral = ECPublickKey_theirEphemeral
-        if sessionState.has_receiver_chain(theirEphemeral):
-            return sessionState.get_receiver_chain_key(theirEphemeral)
+        their_ephemeral = ec_publick_key_their_ephemeral
+        if session_state.has_receiver_chain(their_ephemeral):
+            return session_state.get_receiver_chain_key(their_ephemeral)
         else:
-            rootKey = sessionState.get_root_key()
-            ourEphemeral = sessionState.get_sender_ratchet_key_pair()
-            receiverChain = rootKey.create_chain(theirEphemeral, ourEphemeral)
-            ourNewEphemeral = Curve.generate_key_pair()
-            senderChain = receiverChain[0].create_chain(theirEphemeral, ourNewEphemeral)
-
-            sessionState.set_root_key(senderChain[0])
-            sessionState.add_receiver_chain(theirEphemeral, receiverChain[1])
-            sessionState.set_previous_counter(
-                max(sessionState.get_sender_chain_key().get_index() - 1, 0)
+            root_key = session_state.get_root_key()
+            our_ephemeral = session_state.get_sender_ratchet_key_pair()
+            receiver_chain = root_key.create_chain(their_ephemeral, our_ephemeral)
+            our_new_ephemeral = Curve.generate_key_pair()
+            sender_chain = receiver_chain[0].create_chain(
+                their_ephemeral, our_new_ephemeral
             )
-            sessionState.set_sender_chain(ourNewEphemeral, senderChain[1])
-            return receiverChain[1]
+
+            session_state.set_root_key(sender_chain[0])
+            session_state.add_receiver_chain(their_ephemeral, receiver_chain[1])
+            session_state.set_previous_counter(
+                max(session_state.get_sender_chain_key().get_index() - 1, 0)
+            )
+            session_state.set_sender_chain(our_new_ephemeral, sender_chain[1])
+            return receiver_chain[1]
 
     def get_or_create_message_keys(
         self,
-        sessionState: SessionState,
-        ECPublicKey_theirEphemeral: CurvePublicKey,
-        chainKey: ChainKey,
+        session_state: SessionState,
+        ec_public_key_their_ephemeral: CurvePublicKey,
+        chain_key: ChainKey,
         counter: int,
     ) -> MessageKeys:
-        theirEphemeral = ECPublicKey_theirEphemeral
-        if chainKey.get_index() > counter:
-            if sessionState.has_message_keys(theirEphemeral, counter):
-                return sessionState.remove_message_keys(theirEphemeral, counter)
+        their_ephemeral = ec_public_key_their_ephemeral
+        if chain_key.get_index() > counter:
+            if session_state.has_message_keys(their_ephemeral, counter):
+                return session_state.remove_message_keys(their_ephemeral, counter)
             else:
                 raise DuplicateMessageException(
                     "Received message with old counter: %s, %s"
-                    % (chainKey.get_index(), counter)
+                    % (chain_key.get_index(), counter)
                 )
 
-        if counter - chainKey.get_index() > 2000:
+        if counter - chain_key.get_index() > 2000:
             raise InvalidMessageException("Over 2000 messages into the future!")
 
-        while chainKey.get_index() < counter:
-            messageKeys = chainKey.get_message_keys()
-            sessionState.set_message_keys(theirEphemeral, messageKeys)
-            chainKey = chainKey.get_next_chain_key()
+        while chain_key.get_index() < counter:
+            message_keys = chain_key.get_message_keys()
+            session_state.set_message_keys(their_ephemeral, message_keys)
+            chain_key = chain_key.get_next_chain_key()
 
-        sessionState.set_receiver_chain_key(
-            theirEphemeral, chainKey.get_next_chain_key()
+        session_state.set_receiver_chain_key(
+            their_ephemeral, chain_key.get_next_chain_key()
         )
-        return chainKey.get_message_keys()
+        return chain_key.get_message_keys()
 
     def get_ciphertext(
-        self, version: int, messageKeys: MessageKeys, plainText: bytearray
+        self, version: int, message_keys: MessageKeys, plain_text: bytearray
     ) -> bytes:
-        cipher = AESCipher(messageKeys.get_cipher_key(), messageKeys.get_iv())
-        return cipher.encrypt(bytes(plainText))
+        cipher = AESCipher(message_keys.get_cipher_key(), message_keys.get_iv())
+        return cipher.encrypt(bytes(plain_text))
 
     def get_plaintext(
-        self, version: int, messageKeys: MessageKeys, cipherText: bytes
+        self, version: int, message_keys: MessageKeys, cipher_text: bytes
     ) -> bytes:
-        cipher = AESCipher(messageKeys.get_cipher_key(), messageKeys.get_iv())
-        return cipher.decrypt(cipherText)
+        cipher = AESCipher(message_keys.get_cipher_key(), message_keys.get_iv())
+        return cipher.decrypt(cipher_text)
 
 
 class AESCipher:
@@ -247,26 +253,26 @@ class AESCipher:
         )
 
     def unpad(self, data: bytes) -> bytes:
-        unpadLength = data[-1]
-        if isinstance(unpadLength, int):  # pyright: ignore
-            cmp = bytes([data[-unpadLength]] * unpadLength)
+        unpad_length = data[-1]
+        if isinstance(unpad_length, int):  # pyright: ignore
+            cmp = bytes([data[-unpad_length]] * unpad_length)
         else:
-            raise AssertionError("unpadLength is not integer")
-            # unpadLength = ord(unpadLength)
-            # cmp = data[-unpadLength] * unpadLength
-        if data[-unpadLength:] != cmp:
+            raise AssertionError("unpad_length is not integer")
+            # unpad_length = ord(unpad_length)
+            # cmp = data[-unpad_length] * unpad_length
+        if data[-unpad_length:] != cmp:
             raise ValueError("Data not properly padded \n %s" % data)
 
-        return data[0:-unpadLength]
+        return data[0:-unpad_length]
 
     def pad(self, s: bytes) -> bytes:
         return s + ((16 - len(s) % 16) * chr(16 - len(s) % 16)).encode()
 
     def encrypt(self, raw: bytes) -> bytes:
-        rawPadded = self.pad(raw)
+        raw_padded = self.pad(raw)
         encryptor = self.cipher.encryptor()
         try:
-            return encryptor.update(rawPadded) + encryptor.finalize()
+            return encryptor.update(raw_padded) + encryptor.finalize()
         except ValueError:
             raise
 

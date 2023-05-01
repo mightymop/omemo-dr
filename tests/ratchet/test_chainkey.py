@@ -43,7 +43,7 @@ class ChainKeyTest(unittest.TestCase):
             ]
         )
 
-        messageKey = bytearray(
+        message_key = bytearray(
             [
                 0x02,
                 0xA9,
@@ -80,7 +80,7 @@ class ChainKeyTest(unittest.TestCase):
             ]
         )
 
-        macKey = bytearray(
+        mac_key = bytearray(
             [
                 0xBF,
                 0xBE,
@@ -117,7 +117,7 @@ class ChainKeyTest(unittest.TestCase):
             ]
         )
 
-        nextChainKey = bytearray(
+        next_chain_key = bytearray(
             [
                 0x28,
                 0xE8,
@@ -154,14 +154,14 @@ class ChainKeyTest(unittest.TestCase):
             ]
         )
 
-        chainKey = ChainKey(HKDF(2), seed, 0)
-        self.assertEqual(chainKey.get_key(), seed)
-        self.assertEqual(chainKey.get_message_keys().get_cipher_key(), messageKey)
-        self.assertEqual(chainKey.get_message_keys().get_mac_key(), macKey)
-        self.assertEqual(chainKey.get_next_chain_key().get_key(), nextChainKey)
-        self.assertEqual(chainKey.get_index(), 0)
-        self.assertEqual(chainKey.get_message_keys().get_counter(), 0)
-        self.assertEqual(chainKey.get_next_chain_key().get_index(), 1)
+        chain_key = ChainKey(HKDF(2), seed, 0)
+        self.assertEqual(chain_key.get_key(), seed)
+        self.assertEqual(chain_key.get_message_keys().get_cipher_key(), message_key)
+        self.assertEqual(chain_key.get_message_keys().get_mac_key(), mac_key)
+        self.assertEqual(chain_key.get_next_chain_key().get_key(), next_chain_key)
+        self.assertEqual(chain_key.get_index(), 0)
+        self.assertEqual(chain_key.get_message_keys().get_counter(), 0)
+        self.assertEqual(chain_key.get_next_chain_key().get_index(), 1)
         self.assertEqual(
-            chainKey.get_next_chain_key().get_message_keys().get_counter(), 1
+            chain_key.get_next_chain_key().get_message_keys().get_counter(), 1
         )

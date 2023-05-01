@@ -6,13 +6,13 @@ class InMemorySignedPreKeyStore:
     def __init__(self):
         self.store = {}
 
-    def load_signed_pre_key(self, signedPreKeyId):
-        if signedPreKeyId not in self.store:
+    def load_signed_pre_key(self, signed_pre_key_id):
+        if signed_pre_key_id not in self.store:
             raise InvalidKeyIdException(
-                "No such signedprekeyrecord! %s " % signedPreKeyId
+                "No such signedprekeyrecord! %s " % signed_pre_key_id
             )
 
-        return SignedPreKeyRecord.from_bytes(self.store[signedPreKeyId])
+        return SignedPreKeyRecord.from_bytes(self.store[signed_pre_key_id])
 
     def load_signed_pre_keys(self):
         results = []
@@ -21,11 +21,11 @@ class InMemorySignedPreKeyStore:
 
         return results
 
-    def store_signed_pre_key(self, signedPreKeyId, signedPreKeyRecord):
-        self.store[signedPreKeyId] = signedPreKeyRecord.serialize()
+    def store_signed_pre_key(self, signed_pre_key_id, signed_pre_key_record):
+        self.store[signed_pre_key_id] = signed_pre_key_record.serialize()
 
-    def contains_signed_pre_key(self, signedPreKeyId):
-        return signedPreKeyId in self.store
+    def contains_signed_pre_key(self, signed_pre_key_id):
+        return signed_pre_key_id in self.store
 
-    def remove_signed_pre_key(self, signedPreKeyId):
-        del self.store[signedPreKeyId]
+    def remove_signed_pre_key(self, signed_pre_key_id):
+        del self.store[signed_pre_key_id]

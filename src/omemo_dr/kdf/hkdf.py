@@ -10,33 +10,33 @@ import math
 class HKDF:
     HASH_OUTPUT_SIZE = 32
 
-    def __init__(self, sessionVersion: int) -> None:
-        if sessionVersion not in (2, 3, 4):
-            raise AssertionError("Unknown version: %s " % sessionVersion)
+    def __init__(self, session_version: int) -> None:
+        if session_version not in (2, 3, 4):
+            raise AssertionError("Unknown version: %s " % session_version)
 
-        self.sessionVersion = sessionVersion
+        self.session_version = session_version
 
     def derive_secrets(
         self,
-        inputKeyMaterial: bytes,
+        input_key_material: bytes,
         info: bytes,
-        outputLength: int,
+        output_length: int,
         salt: Optional[bytes] = None,
     ) -> bytes:
         salt = salt or bytearray(self.HASH_OUTPUT_SIZE)
-        prk = self.extract(salt, inputKeyMaterial)
-        return self.expand(prk, info, outputLength)
+        prk = self.extract(salt, input_key_material)
+        return self.expand(prk, info, output_length)
 
-    def extract(self, salt: bytes, inputKeyMaterial: bytes) -> bytes:
+    def extract(self, salt: bytes, input_key_material: bytes) -> bytes:
         mac = hmac.new(bytes(salt), digestmod=hashlib.sha256)
-        mac.update(bytes(inputKeyMaterial))
+        mac.update(bytes(input_key_material))
         return mac.digest()
 
-    def expand(self, prk: bytes, info: bytes, outputSize: int) -> bytes:
-        iterations = int(math.ceil(float(outputSize) / float(self.HASH_OUTPUT_SIZE)))
+    def expand(self, prk: bytes, info: bytes, output_size: int) -> bytes:
+        iterations = int(math.ceil(float(output_size) / float(self.HASH_OUTPUT_SIZE)))
         mixin = bytearray()
         results = bytearray()
-        remainingBytes = outputSize
+        remaining_bytes = output_size
 
         for i in range(
             self.get_iteration_start_offset(),
@@ -50,14 +50,14 @@ class HKDF:
             mac.update(updateChr.encode())
 
             stepResult = mac.digest()
-            stepSize = min(remainingBytes, len(stepResult))
+            stepSize = min(remaining_bytes, len(stepResult))
             results.extend(stepResult[:stepSize])
             mixin = stepResult
-            remainingBytes -= stepSize
+            remaining_bytes -= stepSize
 
         return bytes(results)
 
     def get_iteration_start_offset(self) -> int:
-        if self.sessionVersion == 2:
+        if self.session_version == 2:
             return 0
         return 1

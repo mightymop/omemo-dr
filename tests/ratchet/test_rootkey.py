@@ -9,7 +9,7 @@ from omemo_dr.ratchet.rootkey import RootKey
 
 class RootKeyTest(unittest.TestCase):
     def test_root_key_derivation_v2(self):
-        rootKeySeed = bytearray(
+        root_key_seed = bytearray(
             [
                 0x7B,
                 0xA6,
@@ -46,7 +46,7 @@ class RootKeyTest(unittest.TestCase):
             ]
         )
 
-        alicePublic = bytearray(
+        alice_public = bytearray(
             [
                 0x05,
                 0xEE,
@@ -84,7 +84,7 @@ class RootKeyTest(unittest.TestCase):
             ]
         )
 
-        alicePrivate = bytearray(
+        alice_private = bytearray(
             [
                 0x21,
                 0x68,
@@ -121,7 +121,7 @@ class RootKeyTest(unittest.TestCase):
             ]
         )
 
-        bobPublic = bytearray(
+        bob_public = bytearray(
             [
                 0x05,
                 0xAB,
@@ -159,7 +159,7 @@ class RootKeyTest(unittest.TestCase):
             ]
         )
 
-        nextRoot = bytearray(
+        next_root = bytearray(
             [
                 0xB1,
                 0x14,
@@ -196,7 +196,7 @@ class RootKeyTest(unittest.TestCase):
             ]
         )
 
-        nextChain = bytearray(
+        next_chain = bytearray(
             [
                 0x9D,
                 0x7D,
@@ -233,20 +233,20 @@ class RootKeyTest(unittest.TestCase):
             ]
         )
 
-        alicePublicKey = Curve.decode_point(alicePublic, 0)
-        assert isinstance(alicePublicKey, CurvePublicKey)
+        alice_public_key = Curve.decode_point(alice_public, 0)
+        assert isinstance(alice_public_key, CurvePublicKey)
 
-        alicePrivateKey = Curve.decode_private_point(alicePrivate)
-        aliceKeyPair = ECKeyPair(alicePublicKey, alicePrivateKey)
-        bobPublicKey = Curve.decode_point(bobPublic, 0)
-        assert isinstance(bobPublicKey, CurvePublicKey)
+        alice_private_key = Curve.decode_private_point(alice_private)
+        alice_key_pair = ECKeyPair(alice_public_key, alice_private_key)
+        bob_public_key = Curve.decode_point(bob_public, 0)
+        assert isinstance(bob_public_key, CurvePublicKey)
 
-        rootKey = RootKey(HKDF(2), rootKeySeed)
-        rootKeyChainKeyPair = rootKey.create_chain(bobPublicKey, aliceKeyPair)
+        root_key = RootKey(HKDF(2), root_key_seed)
+        root_key_chain_key_pair = root_key.create_chain(bob_public_key, alice_key_pair)
 
-        nextRootKey = rootKeyChainKeyPair[0]
-        nextChainKey = rootKeyChainKeyPair[1]
+        next_root_key = root_key_chain_key_pair[0]
+        next_chain_key = root_key_chain_key_pair[1]
 
-        self.assertEqual(rootKey.get_key_bytes(), rootKeySeed)
-        self.assertEqual(nextRootKey.get_key_bytes(), nextRoot)
-        self.assertEqual(nextChainKey.get_key(), nextChain)
+        self.assertEqual(root_key.get_key_bytes(), root_key_seed)
+        self.assertEqual(next_root_key.get_key_bytes(), next_root)
+        self.assertEqual(next_chain_key.get_key(), next_chain)

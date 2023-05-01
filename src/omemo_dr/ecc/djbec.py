@@ -16,7 +16,7 @@ DJB_TYPE = 5
 
 class DjbECPublicKey(ECPublicKey):
     def __init__(self, _bytes: bytes) -> None:
-        self._publicKey = _bytes
+        self._public_key = _bytes
 
     def get_type(self) -> int:
         from .curve import Curve
@@ -24,27 +24,27 @@ class DjbECPublicKey(ECPublicKey):
         return Curve.DJB_TYPE
 
     def get_bytes(self) -> bytes:
-        return self._publicKey
+        return self._public_key
 
     def get_public_key(self) -> bytes:
-        return self._publicKey
+        return self._public_key
 
     def __eq__(self, other: Any) -> bool:
-        return self._publicKey == other.get_public_key()
+        return self._public_key == other.get_public_key()
 
     def __lt__(self, other: Any) -> bool:
-        myVal = int(binascii.hexlify(self._publicKey), 16)
-        otherVal = int(binascii.hexlify(other.get_public_key()), 16)
+        my_val = int(binascii.hexlify(self._public_key), 16)
+        other_val = int(binascii.hexlify(other.get_public_key()), 16)
 
-        return myVal < otherVal
+        return my_val < other_val
 
     def __cmp__(self, other: Any) -> int:
-        myVal = int(binascii.hexlify(self._publicKey), 16)
-        otherVal = int(binascii.hexlify(other.get_public_key()), 16)
+        my_val = int(binascii.hexlify(self._public_key), 16)
+        other_val = int(binascii.hexlify(other.get_public_key()), 16)
 
-        if myVal < otherVal:
+        if my_val < other_val:
             return -1
-        elif myVal == otherVal:
+        elif my_val == other_val:
             return 0
         else:
             return 1
@@ -54,24 +54,24 @@ class CurvePublicKey(DjbECPublicKey):
     def serialize(self) -> bytes:
         from .curve import Curve
 
-        combined = ByteUtil.combine([Curve.DJB_TYPE], self._publicKey)
+        combined = ByteUtil.combine([Curve.DJB_TYPE], self._public_key)
         return bytes(combined)
 
     def to_ed(self) -> EdPublicKey:
-        return EdPublicKey(curve.convert_curve_to_ed_pubkey(self._publicKey))
+        return EdPublicKey(curve.convert_curve_to_ed_pubkey(self._public_key))
 
 
 class EdPublicKey(DjbECPublicKey):
     def to_curve(self) -> CurvePublicKey:
-        return CurvePublicKey(curve.convert_ed_to_curve_pubkey(self._publicKey))
+        return CurvePublicKey(curve.convert_ed_to_curve_pubkey(self._public_key))
 
     def serialize(self) -> bytes:
-        return self._publicKey
+        return self._public_key
 
 
 class DjbECPrivateKey(ECPrivateKey):
-    def __init__(self, privateKey: bytes) -> None:
-        self.privateKey = privateKey
+    def __init__(self, private_key: bytes) -> None:
+        self.private_key = private_key
 
     def get_type(self) -> int:
         from .curve import Curve
@@ -79,10 +79,10 @@ class DjbECPrivateKey(ECPrivateKey):
         return Curve.DJB_TYPE
 
     def get_private_key(self) -> bytes:
-        return self.privateKey
+        return self.private_key
 
     def serialize(self) -> bytes:
-        return self.privateKey
+        return self.private_key
 
     def __eq__(self, other: Any) -> bool:
-        return self.privateKey == other.get_private_key()
+        return self.private_key == other.get_private_key()

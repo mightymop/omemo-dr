@@ -14,20 +14,20 @@ from .rootkey import RootKey
 class RatchetingSession:
     @staticmethod
     def initialize_session_as_alice(
-        sessionState: SessionState,
-        sessionVersion: int,
+        session_state: SessionState,
+        session_version: int,
         parameters: AliceAxolotlParameters,
     ) -> None:
-        sessionState.set_session_version(sessionVersion)
-        sessionState.set_remote_identity_key(parameters.get_their_identity_key())
-        sessionState.set_local_identity_key(
+        session_state.set_session_version(session_version)
+        session_state.set_remote_identity_key(parameters.get_their_identity_key())
+        session_state.set_local_identity_key(
             parameters.get_our_identity_key().get_public_key()
         )
 
-        sendingRatchetKey = Curve.generate_key_pair()
+        sending_ratchet_key = Curve.generate_key_pair()
         secrets = bytearray()
 
-        if sessionVersion >= 3:
+        if session_version >= 3:
             secrets.extend(RatchetingSession.get_discontinuity_bytes())
 
         secrets.extend(
@@ -49,7 +49,7 @@ class RatchetingSession:
             )
         )
 
-        if sessionVersion >= 3 and parameters.get_their_one_time_pre_key() is not None:
+        if session_version >= 3 and parameters.get_their_one_time_pre_key() is not None:
             secrets.extend(
                 Curve.calculate_agreement(
                     parameters.get_their_one_time_pre_key(),
@@ -57,32 +57,34 @@ class RatchetingSession:
                 )
             )
 
-        derivedKeys = RatchetingSession.calculate_derived_keys(sessionVersion, secrets)
-        sendingChain = derivedKeys.get_root_key().create_chain(
-            parameters.get_their_ratchet_key(), sendingRatchetKey
+        derived_keys = RatchetingSession.calculate_derived_keys(
+            session_version, secrets
+        )
+        sending_chain = derived_keys.get_root_key().create_chain(
+            parameters.get_their_ratchet_key(), sending_ratchet_key
         )
 
-        sessionState.add_receiver_chain(
-            parameters.get_their_ratchet_key(), derivedKeys.get_chain_key()
+        session_state.add_receiver_chain(
+            parameters.get_their_ratchet_key(), derived_keys.get_chain_key()
         )
-        sessionState.set_sender_chain(sendingRatchetKey, sendingChain[1])
-        sessionState.set_root_key(sendingChain[0])
+        session_state.set_sender_chain(sending_ratchet_key, sending_chain[1])
+        session_state.set_root_key(sending_chain[0])
 
     @staticmethod
     def initialize_session_as_bob(
-        sessionState: SessionState,
-        sessionVersion: int,
+        session_state: SessionState,
+        session_version: int,
         parameters: BobAxolotlParameters,
     ) -> None:
-        sessionState.set_session_version(sessionVersion)
-        sessionState.set_remote_identity_key(parameters.get_their_identity_key())
-        sessionState.set_local_identity_key(
+        session_state.set_session_version(session_version)
+        session_state.set_remote_identity_key(parameters.get_their_identity_key())
+        session_state.set_local_identity_key(
             parameters.get_our_identity_key().get_public_key()
         )
 
         secrets = bytearray()
 
-        if sessionVersion >= 3:
+        if session_version >= 3:
             secrets.extend(RatchetingSession.get_discontinuity_bytes())
 
         secrets.extend(
@@ -105,7 +107,7 @@ class RatchetingSession:
             )
         )
 
-        if sessionVersion >= 3 and parameters.get_our_one_time_pre_key() is not None:
+        if session_version >= 3 and parameters.get_our_one_time_pre_key() is not None:
             secrets.extend(
                 Curve.calculate_agreement(
                     parameters.get_their_base_key(),
@@ -113,42 +115,46 @@ class RatchetingSession:
                 )
             )
 
-        derivedKeys = RatchetingSession.calculate_derived_keys(sessionVersion, secrets)
-        sessionState.set_sender_chain(
-            parameters.get_our_ratchet_key(), derivedKeys.get_chain_key()
+        derived_keys = RatchetingSession.calculate_derived_keys(
+            session_version, secrets
         )
-        sessionState.set_root_key(derivedKeys.get_root_key())
+        session_state.set_sender_chain(
+            parameters.get_our_ratchet_key(), derived_keys.get_chain_key()
+        )
+        session_state.set_root_key(derived_keys.get_root_key())
 
     @staticmethod
     def get_discontinuity_bytes() -> bytearray:
         return bytearray([0xFF] * 32)
 
     @staticmethod
-    def calculate_derived_keys(sessionVersion: int, masterSecret: bytes) -> DerivedKeys:
-        if sessionVersion <= 3:
+    def calculate_derived_keys(
+        session_version: int, master_secret: bytes
+    ) -> DerivedKeys:
+        if session_version <= 3:
             domain_separator = "WhisperText"
         else:
             domain_separator = "OMEMO Payload"
-        kdf = HKDF(sessionVersion)
-        derivedSecretBytes = kdf.derive_secrets(
-            masterSecret, bytearray(domain_separator.encode()), 64
+        kdf = HKDF(session_version)
+        derived_secret_bytes = kdf.derive_secrets(
+            master_secret, bytearray(domain_separator.encode()), 64
         )
-        derivedSecrets = ByteUtil.split(derivedSecretBytes, 32, 32)
+        derived_secrets = ByteUtil.split(derived_secret_bytes, 32, 32)
         return RatchetingSession.DerivedKeys(
-            RootKey(kdf, derivedSecrets[0]), ChainKey(kdf, derivedSecrets[1], 0)
+            RootKey(kdf, derived_secrets[0]), ChainKey(kdf, derived_secrets[1], 0)
         )
 
     @staticmethod
-    def is_alice(ourKey: ECPublicKey, theirKey: ECPublicKey) -> bool:
-        return ourKey < theirKey
+    def is_alice(our_key: ECPublicKey, their_key: ECPublicKey) -> bool:
+        return our_key < their_key
 
     class DerivedKeys:
-        def __init__(self, rootKey: RootKey, chainKey: ChainKey):
-            self.rootKey = rootKey
-            self.chainKey = chainKey
+        def __init__(self, root_key: RootKey, chain_key: ChainKey):
+            self.root_key = root_key
+            self.chain_key = chain_key
 
         def get_root_key(self):
-            return self.rootKey
+            return self.root_key
 
         def get_chain_key(self):
-            return self.chainKey
+            return self.chain_key

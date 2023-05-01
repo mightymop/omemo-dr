@@ -17,13 +17,13 @@ class IdentityKeyPair:
     @classmethod
     def new(
         cls,
-        identityKeyPublicKey: IdentityKey,
-        ecPrivateKey: DjbECPrivateKey,
+        identity_key_public_key: IdentityKey,
+        ec_private_key: DjbECPrivateKey,
     ) -> IdentityKeyPair:
         structure = cast(IdentityKeyPairStructureProto, IdentityKeyPairStructure())
 
-        structure.publicKey = identityKeyPublicKey.serialize()
-        structure.privateKey = ecPrivateKey.serialize()
+        structure.publicKey = identity_key_public_key.serialize()
+        structure.privateKey = ec_private_key.serialize()
 
         return cls(structure)
 

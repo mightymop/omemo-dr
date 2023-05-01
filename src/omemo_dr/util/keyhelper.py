@@ -23,16 +23,16 @@ class KeyHelper:
         at install time.
         @return the generated IdentityKeyPair.
         """
-        keyPair = Curve.generate_key_pair()
-        publicKey = IdentityKey(keyPair.get_public_key())
+        key_pair = Curve.generate_key_pair()
+        public_key = IdentityKey(key_pair.get_public_key())
         serialized = (
             "0a21056e8936e8367f768a7bba008ade7cf58407bdc7a6aae293e2c"
             "b7c06668dcd7d5e12205011524f0c15467100dd603e0d6020f4d293"
             "edfbcd82129b14a88791ac81365c"
         )
         serialized = binascii.unhexlify(serialized.encode())
-        identityKeyPair = IdentityKeyPair.new(publicKey, keyPair.get_private_key())
-        return identityKeyPair
+        identity_key_pair = IdentityKeyPair.new(public_key, key_pair.get_private_key())
+        return identity_key_pair
         # return IdentityKeyPair.form_bytes(serialized)
 
     @staticmethod
@@ -64,22 +64,22 @@ class KeyHelper:
         results: list[PreKeyRecord] = []
         start -= 1
         for i in range(0, count):
-            preKeyId = ((start + i) % (Medium.MAX_VALUE - 1)) + 1
-            results.append(PreKeyRecord.new(preKeyId, Curve.generate_key_pair()))
+            pre_key_id = ((start + i) % (Medium.MAX_VALUE - 1)) + 1
+            results.append(PreKeyRecord.new(pre_key_id, Curve.generate_key_pair()))
 
         return results
 
     @staticmethod
     def generate_signed_pre_key(
-        identityKeyPair: IdentityKeyPair, signedPreKeyId: int
+        identity_key_pair: IdentityKeyPair, signed_pre_key_id: int
     ) -> SignedPreKeyRecord:
-        keyPair = Curve.generate_key_pair()
+        key_pair = Curve.generate_key_pair()
         signature = Curve.calculate_signature(
-            identityKeyPair.get_private_key(), keyPair.get_public_key().serialize()
+            identity_key_pair.get_private_key(), key_pair.get_public_key().serialize()
         )
 
         spk = SignedPreKeyRecord.new(
-            signedPreKeyId, int(round(time.time() * 1000)), keyPair, signature
+            signed_pre_key_id, int(round(time.time() * 1000)), key_pair, signature
         )
 
         return spk
@@ -113,7 +113,7 @@ def get_fingerprint(identity_key: IdentityKeyPair, formatted: bool = False) -> s
 
 class IdentityKeyExtended(IdentityKey):
     def __hash__(self) -> int:
-        return hash(self.publicKey.serialize())
+        return hash(self.public_key.serialize())
 
     def get_fingerprint(self, formatted: bool = False) -> str:
         return get_fingerprint(self, formatted=formatted)

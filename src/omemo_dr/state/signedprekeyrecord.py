@@ -15,13 +15,13 @@ class SignedPreKeyRecord:
 
     @classmethod
     def new(
-        cls, _id: int, timestamp: int, ecKeyPair: ECKeyPair, signature: bytes
+        cls, _id: int, timestamp: int, ec_key_pair: ECKeyPair, signature: bytes
     ) -> SignedPreKeyRecord:
         record = cast(SignedPreKeyRecordStructureProto, SignedPreKeyRecordStructure())
 
         record.id = _id
-        record.publicKey = ecKeyPair.get_public_key().serialize()
-        record.privateKey = ecKeyPair.get_private_key().serialize()
+        record.publicKey = ec_key_pair.get_public_key().serialize()
+        record.privateKey = ec_key_pair.get_private_key().serialize()
         record.signature = signature
         record.timestamp = timestamp
 
@@ -40,10 +40,10 @@ class SignedPreKeyRecord:
         return self._structure.timestamp
 
     def get_key_pair(self) -> ECKeyPair:
-        publicKey = Curve.decode_point(bytearray(self._structure.publicKey), 0)
-        privateKey = Curve.decode_private_point(bytearray(self._structure.privateKey))
+        public_key = Curve.decode_point(bytearray(self._structure.publicKey), 0)
+        private_key = Curve.decode_private_point(bytearray(self._structure.privateKey))
 
-        return ECKeyPair(publicKey, privateKey)
+        return ECKeyPair(public_key, private_key)
 
     def get_signature(self) -> bytes:
         return self._structure.signature

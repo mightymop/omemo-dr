@@ -17,12 +17,12 @@ class PreKeyRecord:
     def new(
         cls,
         _id: int,
-        ecKeyPair: ECKeyPair,
+        ec_key_pair: ECKeyPair,
     ) -> PreKeyRecord:
         structure = cast(PreKeyRecordStructureProto, PreKeyRecordStructure())
         structure.id = _id
-        structure.publicKey = ecKeyPair.get_public_key().serialize()
-        structure.privateKey = ecKeyPair.get_private_key().serialize()
+        structure.publicKey = ec_key_pair.get_public_key().serialize()
+        structure.privateKey = ec_key_pair.get_private_key().serialize()
         return cls(structure)
 
     @classmethod
@@ -35,9 +35,9 @@ class PreKeyRecord:
         return self._structure.id
 
     def get_key_pair(self):
-        publicKey = Curve.decode_point(bytearray(self._structure.publicKey), 0)
-        privateKey = Curve.decode_private_point(bytearray(self._structure.privateKey))
-        return ECKeyPair(publicKey, privateKey)
+        public_key = Curve.decode_point(bytearray(self._structure.publicKey), 0)
+        private_key = Curve.decode_private_point(bytearray(self._structure.privateKey))
+        return ECKeyPair(public_key, private_key)
 
     def serialize(self) -> bytes:
         return self._structure.SerializeToString()

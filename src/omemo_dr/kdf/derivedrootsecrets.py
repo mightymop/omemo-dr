@@ -6,11 +6,11 @@ class DerivedRootSecrets:
 
     def __init__(self, okm: bytes) -> None:
         keys = ByteUtil.split(okm, 32, 32)
-        self.rootKey = keys[0]
-        self.chainKey = keys[1]
+        self.root_key = keys[0]
+        self.chain_key = keys[1]
 
     def get_root_key(self) -> bytes:
-        return self.rootKey
+        return self.root_key
 
     def get_chain_key(self) -> bytes:
-        return self.chainKey
+        return self.chain_key

@@ -9,47 +9,47 @@ from ..identitykeypair import IdentityKeyPair
 class AliceAxolotlParameters:
     def __init__(
         self,
-        ourIdentityKey: IdentityKeyPair,
-        ourBaseKey: ECKeyPair,
-        theirIdentityKey: IdentityKey,
-        theirSignedPreKey: ECPublicKey,
-        theirRatchetKey: ECPublicKey,
-        theirOneTimePreKey: ECPublicKey,
+        our_identity_key: IdentityKeyPair,
+        our_base_key: ECKeyPair,
+        their_identity_key: IdentityKey,
+        their_signed_pre_key: ECPublicKey,
+        their_ratchet_key: ECPublicKey,
+        their_one_time_pre_key: ECPublicKey,
     ) -> None:
-        self.ourBaseKey = ourBaseKey
-        self.ourIdentityKey = ourIdentityKey
-        self.theirSignedPreKey = theirSignedPreKey
-        self.theirRatchetKey = theirRatchetKey
-        self.theirIdentityKey = theirIdentityKey
-        self.theirOneTimePreKey = theirOneTimePreKey
+        self.our_base_key = our_base_key
+        self.our_identity_key = our_identity_key
+        self.their_signed_pre_key = their_signed_pre_key
+        self.their_ratchet_key = their_ratchet_key
+        self.their_identity_key = their_identity_key
+        self.their_one_time_pre_key = their_one_time_pre_key
 
         if (
-            ourBaseKey is None
-            or ourIdentityKey is None
-            or theirSignedPreKey is None
-            or theirRatchetKey is None
-            or theirIdentityKey is None
-            or theirSignedPreKey is None
+            our_base_key is None
+            or our_identity_key is None
+            or their_signed_pre_key is None
+            or their_ratchet_key is None
+            or their_identity_key is None
+            or their_signed_pre_key is None
         ):
             raise ValueError("Null value!")
 
     def get_our_identity_key(self) -> IdentityKeyPair:
-        return self.ourIdentityKey
+        return self.our_identity_key
 
     def get_our_base_key(self) -> ECKeyPair:
-        return self.ourBaseKey
+        return self.our_base_key
 
     def get_their_identity_key(self) -> IdentityKey:
-        return self.theirIdentityKey
+        return self.their_identity_key
 
     def get_their_signed_pre_key(self) -> ECPublicKey:
-        return self.theirSignedPreKey
+        return self.their_signed_pre_key
 
     def get_their_one_time_pre_key(self) -> ECPublicKey:
-        return self.theirOneTimePreKey
+        return self.their_one_time_pre_key
 
     def get_their_ratchet_key(self) -> ECPublicKey:
-        return self.theirRatchetKey
+        return self.their_ratchet_key
 
     @staticmethod
     def new_builder() -> AliceAxolotlParameters.Builder:
@@ -57,45 +57,45 @@ class AliceAxolotlParameters:
 
     class Builder:
         def __init__(self):
-            self.ourIdentityKey = None
-            self.ourBaseKey = None
-            self.theirIdentityKey = None
-            self.theirSignedPreKey = None
-            self.theirRatchetKey = None
-            self.theirOneTimePreKey = None
+            self.our_identity_key = None
+            self.our_base_key = None
+            self.their_identity_key = None
+            self.their_signed_pre_key = None
+            self.their_ratchet_key = None
+            self.their_one_time_pre_key = None
 
         def set_our_identity_key(
-            self, ourIdentityKey: IdentityKeyPair
+            self, our_identity_key: IdentityKeyPair
         ) -> AliceAxolotlParameters.Builder:
-            self.ourIdentityKey = ourIdentityKey
+            self.our_identity_key = our_identity_key
             return self
 
-        def set_our_base_key(self, ourBaseKey: ECKeyPair):
-            self.ourBaseKey = ourBaseKey
+        def set_our_base_key(self, our_base_key: ECKeyPair):
+            self.our_base_key = our_base_key
             return self
 
-        def set_their_ratchet_key(self, theirRatchetKey: ECKeyPair):
-            self.theirRatchetKey = theirRatchetKey
+        def set_their_ratchet_key(self, their_ratchet_key: ECKeyPair):
+            self.their_ratchet_key = their_ratchet_key
             return self
 
-        def set_their_identity_key(self, theirIdentityKey):
-            self.theirIdentityKey = theirIdentityKey
+        def set_their_identity_key(self, their_identity_key):
+            self.their_identity_key = their_identity_key
             return self
 
-        def set_their_signed_pre_key(self, theirSignedPreKey):
-            self.theirSignedPreKey = theirSignedPreKey
+        def set_their_signed_pre_key(self, their_signed_pre_key):
+            self.their_signed_pre_key = their_signed_pre_key
             return self
 
-        def set_their_one_time_pre_key(self, theirOneTimePreKey: ECPublicKey):
-            self.theirOneTimePreKey = theirOneTimePreKey
+        def set_their_one_time_pre_key(self, their_one_time_pre_key: ECPublicKey):
+            self.their_one_time_pre_key = their_one_time_pre_key
             return self
 
         def create(self):
             return AliceAxolotlParameters(
-                self.ourIdentityKey,
-                self.ourBaseKey,
-                self.theirIdentityKey,
-                self.theirSignedPreKey,
-                self.theirRatchetKey,
-                self.theirOneTimePreKey,
+                self.our_identity_key,
+                self.our_base_key,
+                self.their_identity_key,
+                self.their_signed_pre_key,
+                self.their_ratchet_key,
+                self.their_one_time_pre_key,
             )

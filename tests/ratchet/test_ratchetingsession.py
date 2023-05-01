@@ -11,7 +11,7 @@ from omemo_dr.state.sessionstate import SessionState
 
 class RatchetingSessionTest(unittest.TestCase):
     def test_ratcheting_session_as_bob(self):
-        bobPublic = bytearray(
+        bob_public = bytearray(
             [
                 0x05,
                 0x2C,
@@ -49,7 +49,7 @@ class RatchetingSessionTest(unittest.TestCase):
             ]
         )
 
-        bobPrivate = bytearray(
+        bob_private = bytearray(
             [
                 0xA1,
                 0xCA,
@@ -86,7 +86,7 @@ class RatchetingSessionTest(unittest.TestCase):
             ]
         )
 
-        bobIdentityPublic = bytearray(
+        bob_identity_public = bytearray(
             [
                 0x05,
                 0xF1,
@@ -124,7 +124,7 @@ class RatchetingSessionTest(unittest.TestCase):
             ]
         )
 
-        bobIdentityPrivate = bytearray(
+        bob_identity_private = bytearray(
             [
                 0x48,
                 0x75,
@@ -161,7 +161,7 @@ class RatchetingSessionTest(unittest.TestCase):
             ]
         )
 
-        aliceBasePublic = bytearray(
+        alice_base_public = bytearray(
             [
                 0x05,
                 0x47,
@@ -203,7 +203,7 @@ class RatchetingSessionTest(unittest.TestCase):
         #                                   0xa5, 0xe6, 0x70, 0x75, 0xb9, 0x04, 0x00, 0x7f, 0x18, 0x81, 0xd1, 0x51,
         #                                   0xaf, 0x76, 0xdf, 0x18, 0xc5, 0x1d, 0x29, 0xd3, 0x4b])
 
-        aliceIdentityPublic = bytearray(
+        alice_identity_public = bytearray(
             [
                 0x05,
                 0xB4,
@@ -241,7 +241,7 @@ class RatchetingSessionTest(unittest.TestCase):
             ]
         )
 
-        senderChain = bytearray(
+        sender_chain = bytearray(
             [
                 0xD2,
                 0x2F,
@@ -278,28 +278,30 @@ class RatchetingSessionTest(unittest.TestCase):
             ]
         )
 
-        bobIdentityKeyPublic = IdentityKey(bobIdentityPublic, 0)
-        bobIdentityKeyPrivate = Curve.decode_private_point(bobIdentityPrivate)
-        bobIdentityKey = IdentityKeyPair.new(
-            bobIdentityKeyPublic, bobIdentityKeyPrivate
+        bob_identity_key_public = IdentityKey(bob_identity_public, 0)
+        bob_identity_key_private = Curve.decode_private_point(bob_identity_private)
+        bob_identity_key = IdentityKeyPair.new(
+            bob_identity_key_public, bob_identity_key_private
         )
-        bobEphemeralPublicKey = Curve.decode_point(bobPublic, 0)
-        bobEphemeralPrivateKey = Curve.decode_private_point(bobPrivate)
-        bobEphemeralKey = ECKeyPair(bobEphemeralPublicKey, bobEphemeralPrivateKey)
-        bobBaseKey = bobEphemeralKey
+        bob_ephemeral_public_key = Curve.decode_point(bob_public, 0)
+        bob_ephemeral_private_key = Curve.decode_private_point(bob_private)
+        bob_ephemeral_key = ECKeyPair(
+            bob_ephemeral_public_key, bob_ephemeral_private_key
+        )
+        bob_base_key = bob_ephemeral_key
 
-        aliceBasePublicKey = Curve.decode_point(aliceBasePublic, 0)
-        # aliceEphemeralPublicKey = Curve.decodePoint(aliceEphemeralPublic, 0)
-        aliceIdentityPublicKey = IdentityKey(aliceIdentityPublic, 0)
+        alice_base_public_key = Curve.decode_point(alice_base_public, 0)
+        # alice_ephemeral_public_key = Curve.decode_point(alice_ephemeral_public, 0)
+        alice_identity_public_key = IdentityKey(alice_identity_public, 0)
 
         parameters = (
             BobAxolotlParameters.new_builder()
-            .set_our_identity_key(bobIdentityKey)
-            .set_our_signed_pre_key(bobBaseKey)
-            .set_our_ratchet_key(bobEphemeralKey)
+            .set_our_identity_key(bob_identity_key)
+            .set_our_signed_pre_key(bob_base_key)
+            .set_our_ratchet_key(bob_ephemeral_key)
             .set_our_one_time_pre_key(None)
-            .set_their_identity_key(aliceIdentityPublicKey)
-            .set_their_base_key(aliceBasePublicKey)
+            .set_their_identity_key(alice_identity_public_key)
+            .set_their_base_key(alice_base_public_key)
             .create()
         )
 
@@ -307,7 +309,7 @@ class RatchetingSessionTest(unittest.TestCase):
 
         RatchetingSession.initialize_session_as_bob(session, 2, parameters)
         self.assertEqual(
-            session.get_local_identity_key(), bobIdentityKey.get_public_key()
+            session.get_local_identity_key(), bob_identity_key.get_public_key()
         )
-        self.assertEqual(session.get_remote_identity_key(), aliceIdentityPublicKey)
-        self.assertEqual(session.get_sender_chain_key().get_key(), senderChain)
+        self.assertEqual(session.get_remote_identity_key(), alice_identity_public_key)
+        self.assertEqual(session.get_sender_chain_key().get_key(), sender_chain)

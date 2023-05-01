@@ -19,16 +19,16 @@ class ByteUtil:
     @staticmethod
     def split(
         inp: bytes,
-        firstLength: int,
-        secondLength: int,
-        thirdLength: Optional[int] = None,
+        first_length: int,
+        second_length: int,
+        third_length: Optional[int] = None,
     ) -> list[bytes]:
         parts: list[bytes] = []
-        parts.append(inp[:firstLength])
-        parts.append(inp[firstLength : firstLength + secondLength])
-        if thirdLength is not None:
-            start = firstLength + secondLength
-            end = firstLength + secondLength + thirdLength
+        parts.append(inp[:first_length])
+        parts.append(inp[first_length : first_length + second_length])
+        if third_length is not None:
+            start = first_length + second_length
+            end = first_length + second_length + third_length
             parts.append(inp[start:end])
 
         return parts
@@ -38,8 +38,8 @@ class ByteUtil:
         return inp[:length]
 
     @staticmethod
-    def ints_to_byte_high_and_low(highValue: int, lowValue: int) -> int:
-        return ((highValue << 4 | lowValue) & 0xFF) % 256
+    def ints_to_byte_high_and_low(high_value: int, low_value: int) -> int:
+        return ((high_value << 4 | low_value) & 0xFF) % 256
 
     @staticmethod
     def high_bits_to_int(value: int) -> int:
