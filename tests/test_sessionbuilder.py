@@ -12,8 +12,8 @@ from omemo_dr.state.prekeybundle import PreKeyBundle
 from omemo_dr.state.prekeyrecord import PreKeyRecord
 from omemo_dr.state.signedprekeyrecord import SignedPreKeyRecord
 
-from .inmemoryaxolotlstore import InMemoryAxolotlStore
 from .inmemoryidentitykeystore import InMemoryIdentityKeyStore
+from .inmemorystore import InMemoryStore
 
 
 class SessionBuilderTest(unittest.TestCase):
@@ -21,17 +21,14 @@ class SessionBuilderTest(unittest.TestCase):
     BOB_RECIPIENT_ID = 2
 
     def test_basicPreKeyV3(self):
-        aliceStore = InMemoryAxolotlStore()
+        aliceStore = InMemoryStore()
         aliceSessionBuilder = SessionBuilder(
-            aliceStore,
-            aliceStore,
-            aliceStore,
             aliceStore,
             self.__class__.BOB_RECIPIENT_ID,
             1,
         )
 
-        bobStore = InMemoryAxolotlStore()
+        bobStore = InMemoryStore()
         bobPreKeyPair = Curve.generateKeyPair()
         bobSignedPreKeyPair = Curve.generateKeyPair()
         bobSignedPreKeySignature = Curve.calculateSignature(
@@ -62,9 +59,6 @@ class SessionBuilderTest(unittest.TestCase):
         originalMessage = "L'homme est condamné à être libre"
         aliceSessionCipher = SessionCipher(
             aliceStore,
-            aliceStore,
-            aliceStore,
-            aliceStore,
             self.__class__.BOB_RECIPIENT_ID,
             1,
         )
@@ -86,9 +80,7 @@ class SessionBuilderTest(unittest.TestCase):
             ),
         )
 
-        bobSessionCipher = SessionCipher(
-            bobStore, bobStore, bobStore, bobStore, self.__class__.ALICE_RECIPIENT_ID, 1
-        )
+        bobSessionCipher = SessionCipher(bobStore, self.__class__.ALICE_RECIPIENT_ID, 1)
 
         plaintext = bobSessionCipher.decryptPkmsg(incomingMessage)
         plaintext = plaintext.decode()
@@ -123,19 +115,13 @@ class SessionBuilderTest(unittest.TestCase):
 
         self.runInteraction(aliceStore, bobStore)
 
-        aliceStore = InMemoryAxolotlStore()
+        aliceStore = InMemoryStore()
         aliceSessionBuilder = SessionBuilder(
-            aliceStore,
-            aliceStore,
-            aliceStore,
             aliceStore,
             self.__class__.BOB_RECIPIENT_ID,
             1,
         )
         aliceSessionCipher = SessionCipher(
-            aliceStore,
-            aliceStore,
-            aliceStore,
             aliceStore,
             self.__class__.BOB_RECIPIENT_ID,
             1,
@@ -211,11 +197,8 @@ class SessionBuilderTest(unittest.TestCase):
             pass
 
     def test_badSignedPreKeySignature(self):
-        aliceStore = InMemoryAxolotlStore()
+        aliceStore = InMemoryStore()
         aliceSessionBuilder = SessionBuilder(
-            aliceStore,
-            aliceStore,
-            aliceStore,
             aliceStore,
             self.__class__.BOB_RECIPIENT_ID,
             1,
@@ -268,15 +251,10 @@ class SessionBuilderTest(unittest.TestCase):
         """
         aliceSessionCipher = SessionCipher(
             aliceStore,
-            aliceStore,
-            aliceStore,
-            aliceStore,
             self.__class__.BOB_RECIPIENT_ID,
             1,
         )
-        bobSessionCipher = SessionCipher(
-            bobStore, bobStore, bobStore, bobStore, self.__class__.ALICE_RECIPIENT_ID, 1
-        )
+        bobSessionCipher = SessionCipher(bobStore, self.__class__.ALICE_RECIPIENT_ID, 1)
 
         originalMessage = "smert ze smert"
         aliceMessage = aliceSessionCipher.encrypt(originalMessage)

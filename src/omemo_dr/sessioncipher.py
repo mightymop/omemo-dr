@@ -19,35 +19,20 @@ from .protocol.prekeywhispermessage import PreKeyWhisperMessage
 from .protocol.whispermessage import WhisperMessage
 from .ratchet.chainkey import ChainKey
 from .sessionbuilder import SessionBuilder
-from .state.identitykeystore import IdentityKeyStore
-from .state.prekeystore import PreKeyStore
 from .state.sessionrecord import SessionRecord
 from .state.sessionstate import SessionState
-from .state.sessionstore import SessionStore
-from .state.signedprekeystore import SignedPreKeyStore
+from .state.store import Store
 
 logger = logging.getLogger(__name__)
 
 
 class SessionCipher:
-    def __init__(
-        self,
-        sessionStore: SessionStore,
-        preKeyStore: PreKeyStore,
-        signedPreKeyStore: SignedPreKeyStore,
-        identityKeyStore: IdentityKeyStore,
-        recipientId: str,
-        deviceId: int,
-    ) -> None:
-        self.sessionStore = sessionStore
-        self.preKeyStore = preKeyStore
+    def __init__(self, store: Store, recipientId: str, deviceId: int) -> None:
+        self._store = store
         self.recipientId = recipientId
         self.deviceId = deviceId
         self.sessionBuilder = SessionBuilder(
-            sessionStore,
-            preKeyStore,
-            signedPreKeyStore,
-            identityKeyStore,
+            store,
             recipientId,
             deviceId,
         )
@@ -60,7 +45,7 @@ class SessionCipher:
 
         paddedMessage = bytearray(paddedMessage)
 
-        sessionRecord = self.sessionStore.loadSession(self.recipientId, self.deviceId)
+        sessionRecord = self._store.loadSession(self.recipientId, self.deviceId)
         sessionState = sessionRecord.getSessionState()
         chainKey = sessionState.getSenderChainKey()
         messageKeys = chainKey.getMessageKeys()
@@ -96,34 +81,34 @@ class SessionCipher:
             )
 
         sessionState.setSenderChainKey(chainKey.getNextChainKey())
-        self.sessionStore.storeSession(self.recipientId, self.deviceId, sessionRecord)
+        self._store.storeSession(self.recipientId, self.deviceId, sessionRecord)
 
         return ciphertextMessage
 
     def decryptMsg(self, ciphertext: WhisperMessage) -> bytes:
-        if not self.sessionStore.containsSession(self.recipientId, self.deviceId):
+        if not self._store.containsSession(self.recipientId, self.deviceId):
             raise NoSessionException(
                 "No session for: %s, %s" % (self.recipientId, self.deviceId)
             )
 
-        sessionRecord = self.sessionStore.loadSession(self.recipientId, self.deviceId)
+        sessionRecord = self._store.loadSession(self.recipientId, self.deviceId)
         plaintext = self.decryptWithSessionRecord(sessionRecord, ciphertext)
 
-        self.sessionStore.storeSession(self.recipientId, self.deviceId, sessionRecord)
+        self._store.storeSession(self.recipientId, self.deviceId, sessionRecord)
 
         return plaintext
 
     def decryptPkmsg(self, ciphertext: PreKeyWhisperMessage) -> bytes:
-        sessionRecord = self.sessionStore.loadSession(self.recipientId, self.deviceId)
+        sessionRecord = self._store.loadSession(self.recipientId, self.deviceId)
         unsignedPreKeyId = self.sessionBuilder.process(sessionRecord, ciphertext)
         plaintext = self.decryptWithSessionRecord(
             sessionRecord, ciphertext.getWhisperMessage()
         )
 
-        self.sessionStore.storeSession(self.recipientId, self.deviceId, sessionRecord)
+        self._store.storeSession(self.recipientId, self.deviceId, sessionRecord)
 
         if unsignedPreKeyId is not None:
-            self.preKeyStore.removePreKey(unsignedPreKeyId)
+            self._store.removePreKey(unsignedPreKeyId)
 
         return plaintext
 

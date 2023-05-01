@@ -39,26 +39,21 @@ prekeys.
 
 ## Building a session
 
-A libaxolotl client needs to implement four interfaces: IdentityKeyStore, PreKeyStore, 
-SignedPreKeyStore, and SessionStore.  These will manage loading and storing of identity, 
+A libaxolotl client needs to implement the Store interface. This will manage loading and storing of identity, 
 prekeys, signed prekeys, and session state.
 
-Once those are implemented, building a session is fairly straightforward:
+Once this is implemented, building a session is fairly straightforward:
 
 ```python
-sessionStore      = MySessionStore()
-preKeyStore       = MyPreKeyStore()
-signedPreKeyStore = MySignedPreKeyStore()
-identityStore     = MyIdentityKeyStore()
+store      = MyStore()
 
 # Instantiate a SessionBuilder for a remote recipientId + deviceId tuple.
-sessionBuilder = SessionBuilder(sessionStore, preKeyStore, signedPreKeyStore,
-                                                   identityStore, recipientId, deviceId)
+sessionBuilder = SessionBuilder(store, recipientId, deviceId)
 
 # Build a session with a PreKey retrieved from the server.
 sessionBuilder.process(retrievedPreKey)
 
-sessionCipher = SessionCipher(sessionStore, recipientId, deviceId)
+sessionCipher = SessionCipher(store, recipientId, deviceId)
 message       = sessionCipher.encrypt("Hello world!")
 
 deliver(message.serialize())

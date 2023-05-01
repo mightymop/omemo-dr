@@ -1,9 +1,8 @@
 from omemo_dr.exceptions import InvalidKeyIdException
 from omemo_dr.state.prekeyrecord import PreKeyRecord
-from omemo_dr.state.prekeystore import PreKeyStore
 
 
-class InMemoryPreKeyStore(PreKeyStore):
+class InMemoryPreKeyStore:
     def __init__(self) -> None:
         self.store: dict[int, bytes] = {}
 

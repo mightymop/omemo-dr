@@ -267,9 +267,6 @@ class OMEMOSession:
         except KeyError:
             cipher = SessionCipher(
                 self._storage,
-                self._storage,
-                self._storage,
-                self._storage,
                 jid,
                 device_id,
             )

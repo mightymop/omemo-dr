@@ -1,11 +1,10 @@
 from omemo_dr.ecc.curve import Curve
 from omemo_dr.identitykey import IdentityKey
 from omemo_dr.identitykeypair import IdentityKeyPair
-from omemo_dr.state.identitykeystore import IdentityKeyStore
 from omemo_dr.util.keyhelper import KeyHelper
 
 
-class InMemoryIdentityKeyStore(IdentityKeyStore):
+class InMemoryIdentityKeyStore:
     def __init__(self):
         self.trustedKeys = {}
         identityKeyPairKeys = Curve.generateKeyPair()

@@ -1,9 +1,8 @@
 from omemo_dr.exceptions import InvalidKeyIdException
 from omemo_dr.state.signedprekeyrecord import SignedPreKeyRecord
-from omemo_dr.state.signedprekeystore import SignedPreKeyStore
 
 
-class InMemorySignedPreKeyStore(SignedPreKeyStore):
+class InMemorySignedPreKeyStore:
     def __init__(self):
         self.store = {}
 

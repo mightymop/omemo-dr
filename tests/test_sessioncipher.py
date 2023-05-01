@@ -10,7 +10,7 @@ from omemo_dr.ratchet.ratchetingsession import RatchetingSession
 from omemo_dr.sessioncipher import SessionCipher
 from omemo_dr.state.sessionrecord import SessionRecord
 
-from .inmemoryaxolotlstore import InMemoryAxolotlStore
+from .inmemorystore import InMemoryStore
 
 
 class SessionCipherTest(unittest.TestCase):
@@ -23,16 +23,14 @@ class SessionCipherTest(unittest.TestCase):
         self.runInteraction(aliceSessionRecord, bobSessionRecord)
 
     def runInteraction(self, aliceSessionRecord, bobSessionRecord):
-        aliceStore = InMemoryAxolotlStore()
-        bobStore = InMemoryAxolotlStore()
+        aliceStore = InMemoryStore()
+        bobStore = InMemoryStore()
 
         aliceStore.storeSession(2, 1, aliceSessionRecord)
         bobStore.storeSession(3, 1, bobSessionRecord)
 
-        aliceCipher = SessionCipher(
-            aliceStore, aliceStore, aliceStore, aliceStore, 2, 1
-        )
-        bobCipher = SessionCipher(bobStore, bobStore, bobStore, bobStore, 3, 1)
+        aliceCipher = SessionCipher(aliceStore, 2, 1)
+        bobCipher = SessionCipher(bobStore, 3, 1)
 
         alicePlaintext = "This is a plaintext message."
         message = aliceCipher.encrypt(alicePlaintext)

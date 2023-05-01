@@ -4,6 +4,8 @@ from typing import Optional
 
 import logging
 
+from omemo_dr.state.store import Store
+
 from .ecc.curve import Curve
 from .exceptions import InvalidKeyException
 from .exceptions import UntrustedIdentityException
@@ -11,12 +13,8 @@ from .protocol.prekeywhispermessage import PreKeyWhisperMessage
 from .ratchet.aliceaxolotlparameters import AliceAxolotlParameters
 from .ratchet.bobaxolotlparamaters import BobAxolotlParameters
 from .ratchet.ratchetingsession import RatchetingSession
-from .state.identitykeystore import IdentityKeyStore
 from .state.prekeybundle import PreKeyBundle
-from .state.prekeystore import PreKeyStore
 from .state.sessionrecord import SessionRecord
-from .state.sessionstore import SessionStore
-from .state.signedprekeystore import SignedPreKeyStore
 from .util.medium import Medium
 
 logger = logging.getLogger(__name__)
@@ -25,17 +23,11 @@ logger = logging.getLogger(__name__)
 class SessionBuilder:
     def __init__(
         self,
-        sessionStore: SessionStore,
-        preKeyStore: PreKeyStore,
-        signedPreKeyStore: SignedPreKeyStore,
-        identityKeyStore: IdentityKeyStore,
+        store: Store,
         recipientId: str,
         deviceId: int,
     ) -> None:
-        self.sessionStore = sessionStore
-        self.preKeyStore = preKeyStore
-        self.signedPreKeyStore = signedPreKeyStore
-        self.identityKeyStore = identityKeyStore
+        self._store = store
         self.recipientId = recipientId
         self.deviceId = deviceId
 
@@ -47,9 +39,7 @@ class SessionBuilder:
 
         unsignedPreKeyId = None
 
-        if not self.identityKeyStore.isTrustedIdentity(
-            self.recipientId, theirIdentityKey
-        ):
+        if not self._store.isTrustedIdentity(self.recipientId, theirIdentityKey):
             raise UntrustedIdentityException(self.recipientId, theirIdentityKey)
 
         if messageVersion in (3, 4):
@@ -57,7 +47,7 @@ class SessionBuilder:
         else:
             raise AssertionError("Unknown version %s" % messageVersion)
 
-        self.identityKeyStore.saveIdentity(self.recipientId, theirIdentityKey)
+        self._store.saveIdentity(self.recipientId, theirIdentityKey)
 
         return unsignedPreKeyId
 
@@ -74,19 +64,17 @@ class SessionBuilder:
             )
             return None
 
-        ourSignedPreKey = self.signedPreKeyStore.loadSignedPreKey(
-            message.getSignedPreKeyId()
-        )
+        ourSignedPreKey = self._store.loadSignedPreKey(message.getSignedPreKeyId())
         ourSignedPreKeyPair = ourSignedPreKey.getKeyPair()
 
         our_one_time_prekey = None
         if message.getPreKeyId() is not None:
-            our_one_time_prekey = self.preKeyStore.loadPreKey(
+            our_one_time_prekey = self._store.loadPreKey(
                 message.getPreKeyId()
             ).getKeyPair()
 
         parameters = BobAxolotlParameters(
-            self.identityKeyStore.getIdentityKeyPair(),
+            self._store.getIdentityKeyPair(),
             ourSignedPreKeyPair,
             ourSignedPreKeyPair,
             our_one_time_prekey,
@@ -101,7 +89,7 @@ class SessionBuilder:
             sessionRecord.getSessionState(), message.getMessageVersion(), parameters
         )
         sessionRecord.getSessionState().setLocalRegistrationId(
-            self.identityKeyStore.getLocalRegistrationId()
+            self._store.getLocalRegistrationId()
         )
         sessionRecord.getSessionState().setRemoteRegistrationId(
             message.getRegistrationId()
@@ -119,9 +107,7 @@ class SessionBuilder:
             return None
 
     def processPreKeyBundle(self, preKey: PreKeyBundle) -> None:
-        if not self.identityKeyStore.isTrustedIdentity(
-            self.recipientId, preKey.getIdentityKey()
-        ):
+        if not self._store.isTrustedIdentity(self.recipientId, preKey.getIdentityKey()):
             raise UntrustedIdentityException(self.recipientId, preKey.getIdentityKey())
 
         if preKey.getSignedPreKey() is not None and not Curve.verifySignature(
@@ -134,14 +120,14 @@ class SessionBuilder:
         if preKey.getSignedPreKey() is None and preKey.getPreKey() is None:
             raise InvalidKeyException("Both signed and unsigned prekeys are absent!")
 
-        sessionRecord = self.sessionStore.loadSession(self.recipientId, self.deviceId)
+        sessionRecord = self._store.loadSession(self.recipientId, self.deviceId)
         ourBaseKey = Curve.generateKeyPair()
         theirSignedPreKey = preKey.getSignedPreKey()
         theirOneTimePreKey = preKey.getPreKey()
         theirOneTimePreKeyId = preKey.getPreKeyId()
 
         parameters = AliceAxolotlParameters(
-            self.identityKeyStore.getIdentityKeyPair(),
+            self._store.getIdentityKeyPair(),
             ourBaseKey,
             preKey.getIdentityKey(),
             theirSignedPreKey,
@@ -160,7 +146,7 @@ class SessionBuilder:
             theirOneTimePreKeyId, preKey.getSignedPreKeyId(), ourBaseKey.getPublicKey()
         )
         sessionRecord.getSessionState().setLocalRegistrationId(
-            self.identityKeyStore.getLocalRegistrationId()
+            self._store.getLocalRegistrationId()
         )
         sessionRecord.getSessionState().setRemoteRegistrationId(
             preKey.getRegistrationId()
@@ -168,5 +154,5 @@ class SessionBuilder:
         sessionRecord.getSessionState().setAliceBaseKey(
             ourBaseKey.getPublicKey().serialize()
         )
-        self.sessionStore.storeSession(self.recipientId, self.deviceId, sessionRecord)
-        self.identityKeyStore.saveIdentity(self.recipientId, preKey.getIdentityKey())
+        self._store.storeSession(self.recipientId, self.deviceId, sessionRecord)
+        self._store.saveIdentity(self.recipientId, preKey.getIdentityKey())

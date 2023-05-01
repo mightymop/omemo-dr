@@ -1,4 +1,6 @@
-from omemo_dr.state.axolotlstore import AxolotlStore
+from __future__ import annotations
+
+from omemo_dr.state.store import Store
 
 from .inmemoryidentitykeystore import InMemoryIdentityKeyStore
 from .inmemoryprekeystore import InMemoryPreKeyStore
@@ -6,7 +8,7 @@ from .inmemorysessionstore import InMemorySessionStore
 from .inmemorysignedprekeystore import InMemorySignedPreKeyStore
 
 
-class InMemoryAxolotlStore(AxolotlStore):
+class InMemoryStore(Store):
     def __init__(self):
         self.identityKeyStore = InMemoryIdentityKeyStore()
         self.preKeyStore = InMemoryPreKeyStore()
@@ -39,9 +41,6 @@ class InMemoryAxolotlStore(AxolotlStore):
 
     def loadSession(self, recipientId, deviceId):
         return self.sessionStore.loadSession(recipientId, deviceId)
-
-    def getSubDeviceSessions(self, recipientId: str) -> list[int]:
-        return self.sessionStore.getSubDeviceSessions(recipientId)
 
     def storeSession(self, recipientId, deviceId, sessionRecord):
         self.sessionStore.storeSession(recipientId, deviceId, sessionRecord)

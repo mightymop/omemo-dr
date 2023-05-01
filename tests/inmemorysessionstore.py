@@ -1,8 +1,7 @@
 from omemo_dr.state.sessionrecord import SessionRecord
-from omemo_dr.state.sessionstore import SessionStore
 
 
-class InMemorySessionStore(SessionStore):
+class InMemorySessionStore:
     def __init__(self):
         self.sessions: dict[tuple[str, int], bytes] = {}
 
@@ -11,14 +10,6 @@ class InMemorySessionStore(SessionStore):
             return SessionRecord(serialized=self.sessions[(recipientId, deviceId)])
         else:
             return SessionRecord()
-
-    def getSubDeviceSessions(self, recipientId: str) -> list[int]:
-        deviceIds: list[int] = []
-        for k in self.sessions.keys():
-            if k[0] == recipientId:
-                deviceIds.append(k[1])
-
-        return deviceIds
 
     def storeSession(
         self, recipientId: str, deviceId: int, sessionRecord: SessionRecord
