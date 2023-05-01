@@ -40,34 +40,51 @@ class OMEMOSession:
         storage: Store,
         xmpp_client: Any,
     ) -> None:
-        self._own_jid = own_jid
-        self._session_ciphers: dict[str, dict[int, SessionCipher]] = defaultdict(dict)
-
-        self._storage = storage
-
-        self._xmpp_client = xmpp_client
-
-        logging.info("%s PreKeys available", self._storage.get_pre_key_count())
-
         self._device_store: dict[str, set[int]] = defaultdict(set)
         self._muc_member_store: dict[str, set[str]] = defaultdict(set)
+        self._session_ciphers: dict[str, dict[int, SessionCipher]] = defaultdict(dict)
 
-        reg_id = self._storage.get_local_registration_id()
-        if reg_id is None:
-            raise ValueError("No own device found")
+        self._own_jid = own_jid
+        self._storage = storage
+        self._xmpp_client = xmpp_client
 
-        self._own_device = reg_id
-        self.add_device(self._own_jid, self._own_device)
-        logging.info("Our device id: %s", self._own_device)
+        if self._storage.needs_init():
+            logging.info("Generating OMEMO keys")
+            self._own_device_id = self._generate_keys()
+        else:
+            self._own_device_id = self._storage.get_local_registration_id()
+
+        self.add_device(self._own_jid, self._own_device_id)
+        logging.info("Our device id: %s", self._own_device_id)
+
+        logging.info("%s PreKeys available", self._storage.get_pre_key_count())
 
         for jid, device in self._storage.get_active_device_tuples():
             logging.info("Load device from storage: %s - %s", jid, device)
             self.add_device(jid, device)
 
+    def _generate_keys(self) -> int:
+        identity_key_pair = KeyHelper.generate_identity_key_pair()
+        own_device_id = KeyHelper.get_random_sequence(2147483647)
+        self._storage.store_own_identity(own_device_id, identity_key_pair)
+
+        signed_pre_key = KeyHelper.generate_signed_pre_key(
+            identity_key_pair, KeyHelper.get_random_sequence(65536)
+        )
+        self._storage.store_signed_pre_key(signed_pre_key.get_id(), signed_pre_key)
+
+        self._generate_pre_keys(DEFAULT_PREKEY_AMOUNT)
+
+        return own_device_id
+
+    def _generate_pre_keys(self, count: int) -> None:
+        prekey_id = self._storage.get_current_pre_key_id() or 0
+        pre_keys = KeyHelper.generate_pre_keys(prekey_id + 1, count)
+        for pre_key in pre_keys:
+            self._storage.store_pre_key(pre_key.get_id(), pre_key)
+
     def build_session(self, jid: str, device_id: int, bundle: OMEMOBundle) -> None:
         session = SessionBuilder(self._storage, jid, device_id)
-
-        registration_id = self._storage.get_local_registration_id()
 
         prekey = bundle.pick_prekey()
         otpk = CurvePublicKey(prekey["key"][1:])
@@ -76,7 +93,7 @@ class OMEMOSession:
         ik = IdentityKey(CurvePublicKey(bundle.ik[1:]))
 
         prekey_bundle = PreKeyBundle(
-            registration_id,
+            self._own_device_id,
             device_id,
             prekey["id"],
             otpk,
@@ -331,21 +348,13 @@ class OMEMOSession:
         pre_key_count = self._storage.get_pre_key_count()
         if pre_key_count < MIN_PREKEY_AMOUNT:
             missing_count = DEFAULT_PREKEY_AMOUNT - pre_key_count
-            self._storage.generate_new_pre_keys(missing_count)
+            self._generate_pre_keys(missing_count)
             logging.info("%s PreKeys created", missing_count)
 
     def _cycle_signed_pre_key(self, ik_pair: IdentityKeyPair) -> None:
         # Publish every SPK_CYCLE_TIME a new SignedPreKey
         # Delete all existing SignedPreKeys that are older
         # then SPK_ARCHIVE_TIME
-
-        # Check if SignedPreKey exist and create if not
-        if not self._storage.get_current_signed_pre_key_id():
-            spk = KeyHelper.generate_signed_pre_key(
-                ik_pair, self._storage.get_next_signed_pre_key_id()
-            )
-            self._storage.store_signed_pre_key(spk.get_id(), spk)
-            logging.debug("New SignedPreKey created, because none existed")
 
         # if SPK_CYCLE_TIME is reached, generate a new SignedPreKey
         now = int(time.time())
@@ -448,7 +457,7 @@ class OMEMOSession:
 
     @property
     def own_device(self) -> int:
-        return self._own_device
+        return self._own_device_id
 
     @property
     def devices_for_publish(self) -> set[int]:
