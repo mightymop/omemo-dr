@@ -18,21 +18,14 @@ class KeyHelper:
     @staticmethod
     def generate_identity_key_pair() -> IdentityKeyPair:
         """
-        Generate an identity key pair.  Clients should only do this once,
+        Generate an identity key pair. Clients should only do this once,
         at install time.
         @return the generated IdentityKeyPair.
         """
         key_pair = Curve.generate_key_pair()
         public_key = IdentityKey(key_pair.get_public_key())
-        serialized = (
-            "0a21056e8936e8367f768a7bba008ade7cf58407bdc7a6aae293e2c"
-            "b7c06668dcd7d5e12205011524f0c15467100dd603e0d6020f4d293"
-            "edfbcd82129b14a88791ac81365c"
-        )
-        serialized = binascii.unhexlify(serialized.encode())
         identity_key_pair = IdentityKeyPair.new(public_key, key_pair.get_private_key())
         return identity_key_pair
-        # return IdentityKeyPair.form_bytes(serialized)
 
     @staticmethod
     def generate_registration_id() -> int:
