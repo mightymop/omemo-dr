@@ -33,11 +33,11 @@ class IdentityKeyPair:
         structure.ParseFromString(serialized)
         return cls(structure)
 
-    def getPublicKey(self) -> IdentityKey:
+    def get_public_key(self) -> IdentityKey:
         return IdentityKey(bytearray(self._structure.publicKey), offset=0)
 
-    def getPrivateKey(self) -> DjbECPrivateKey:
-        return Curve.decodePrivatePoint(bytearray(self._structure.privateKey))
+    def get_private_key(self) -> DjbECPrivateKey:
+        return Curve.decode_private_point(bytearray(self._structure.privateKey))
 
     def serialize(self) -> bytes:
         return self._structure.SerializeToString()

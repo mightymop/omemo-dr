@@ -10,7 +10,7 @@ from omemo_dr.state.sessionstate import SessionState
 
 
 class RatchetingSessionTest(unittest.TestCase):
-    def test_ratchetingSessionAsBob(self):
+    def test_ratcheting_session_as_bob(self):
         bobPublic = bytearray(
             [
                 0x05,
@@ -279,33 +279,35 @@ class RatchetingSessionTest(unittest.TestCase):
         )
 
         bobIdentityKeyPublic = IdentityKey(bobIdentityPublic, 0)
-        bobIdentityKeyPrivate = Curve.decodePrivatePoint(bobIdentityPrivate)
+        bobIdentityKeyPrivate = Curve.decode_private_point(bobIdentityPrivate)
         bobIdentityKey = IdentityKeyPair.new(
             bobIdentityKeyPublic, bobIdentityKeyPrivate
         )
-        bobEphemeralPublicKey = Curve.decodePoint(bobPublic, 0)
-        bobEphemeralPrivateKey = Curve.decodePrivatePoint(bobPrivate)
+        bobEphemeralPublicKey = Curve.decode_point(bobPublic, 0)
+        bobEphemeralPrivateKey = Curve.decode_private_point(bobPrivate)
         bobEphemeralKey = ECKeyPair(bobEphemeralPublicKey, bobEphemeralPrivateKey)
         bobBaseKey = bobEphemeralKey
 
-        aliceBasePublicKey = Curve.decodePoint(aliceBasePublic, 0)
+        aliceBasePublicKey = Curve.decode_point(aliceBasePublic, 0)
         # aliceEphemeralPublicKey = Curve.decodePoint(aliceEphemeralPublic, 0)
         aliceIdentityPublicKey = IdentityKey(aliceIdentityPublic, 0)
 
         parameters = (
-            BobAxolotlParameters.newBuilder()
-            .setOurIdentityKey(bobIdentityKey)
-            .setOurSignedPreKey(bobBaseKey)
-            .setOurRatchetKey(bobEphemeralKey)
-            .setOurOneTimePreKey(None)
-            .setTheirIdentityKey(aliceIdentityPublicKey)
-            .setTheirBaseKey(aliceBasePublicKey)
+            BobAxolotlParameters.new_builder()
+            .set_our_identity_key(bobIdentityKey)
+            .set_our_signed_pre_key(bobBaseKey)
+            .set_our_ratchet_key(bobEphemeralKey)
+            .set_our_one_time_pre_key(None)
+            .set_their_identity_key(aliceIdentityPublicKey)
+            .set_their_base_key(aliceBasePublicKey)
             .create()
         )
 
         session = SessionState()
 
-        RatchetingSession.initializeSessionAsBob(session, 2, parameters)
-        self.assertEqual(session.getLocalIdentityKey(), bobIdentityKey.getPublicKey())
-        self.assertEqual(session.getRemoteIdentityKey(), aliceIdentityPublicKey)
-        self.assertEqual(session.getSenderChainKey().getKey(), senderChain)
+        RatchetingSession.initialize_session_as_bob(session, 2, parameters)
+        self.assertEqual(
+            session.get_local_identity_key(), bobIdentityKey.get_public_key()
+        )
+        self.assertEqual(session.get_remote_identity_key(), aliceIdentityPublicKey)
+        self.assertEqual(session.get_sender_chain_key().get_key(), senderChain)

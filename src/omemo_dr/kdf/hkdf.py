@@ -16,7 +16,7 @@ class HKDF:
 
         self.sessionVersion = sessionVersion
 
-    def deriveSecrets(
+    def derive_secrets(
         self,
         inputKeyMaterial: bytes,
         info: bytes,
@@ -39,7 +39,8 @@ class HKDF:
         remainingBytes = outputSize
 
         for i in range(
-            self.getIterationStartOffset(), iterations + self.getIterationStartOffset()
+            self.get_iteration_start_offset(),
+            iterations + self.get_iteration_start_offset(),
         ):
             mac = hmac.new(prk, digestmod=hashlib.sha256)
             mac.update(bytes(mixin))
@@ -56,7 +57,7 @@ class HKDF:
 
         return bytes(results)
 
-    def getIterationStartOffset(self) -> int:
+    def get_iteration_start_offset(self) -> int:
         if self.sessionVersion == 2:
             return 0
         return 1

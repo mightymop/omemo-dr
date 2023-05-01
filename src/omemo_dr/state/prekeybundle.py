@@ -27,32 +27,32 @@ class PreKeyBundle:
         self.signedPreKeySignature = signedPreKeySignature
         self.identityKey = identityKey
 
-    def getDeviceId(self) -> int:
+    def get_device_id(self) -> int:
         return self.deviceId
 
-    def getPreKeyId(self) -> int:
+    def get_pre_key_id(self) -> int:
         return self.preKeyId
 
-    def getPreKey(self) -> ECPublicKey:
+    def get_pre_key(self) -> ECPublicKey:
         return self.preKeyPublic
 
-    def getSignedPreKeyId(self) -> int:
+    def get_signed_pre_key_id(self) -> int:
         return self.signedPreKeyId
 
-    def getSignedPreKey(self) -> ECPublicKey:
+    def get_signed_pre_key(self) -> ECPublicKey:
         return self.signedPreKeyPublic
 
-    def getSignedPreKeySignature(self) -> bytes:
+    def get_signed_pre_key_signature(self) -> bytes:
         return self.signedPreKeySignature
 
-    def getIdentityKey(self) -> IdentityKey:
+    def get_identity_key(self) -> IdentityKey:
         return self.identityKey
 
-    def getRegistrationId(self) -> int:
+    def get_registration_id(self) -> int:
         return self.registrationId
 
-    def getSessionVersion(self) -> int:
-        publicKey = self.identityKey.getPublicKey()
+    def get_session_version(self) -> int:
+        publicKey = self.identityKey.get_public_key()
         if isinstance(publicKey, CurvePublicKey):
             return 3
 

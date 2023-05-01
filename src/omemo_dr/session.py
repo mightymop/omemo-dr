@@ -26,6 +26,7 @@ from .protocol.whispermessage import WhisperMessage
 from .sessionbuilder import SessionBuilder
 from .sessioncipher import SessionCipher
 from .state.prekeybundle import PreKeyBundle
+from .state.store import Store
 from .structs import OMEMOBundle
 from .structs import OMEMOMessage
 from .util.keyhelper import get_fingerprint
@@ -36,7 +37,7 @@ class OMEMOSession:
     def __init__(
         self,
         own_jid: str,
-        storage: Any,
+        storage: Store,
         xmpp_client: Any,
     ) -> None:
         self._own_jid = own_jid
@@ -46,12 +47,12 @@ class OMEMOSession:
 
         self._xmpp_client = xmpp_client
 
-        logging.info("%s PreKeys available", self._storage.getPreKeyCount())
+        logging.info("%s PreKeys available", self._storage.get_pre_key_count())
 
         self._device_store: dict[str, set[int]] = defaultdict(set)
         self._muc_member_store: dict[str, set[str]] = defaultdict(set)
 
-        reg_id = self._storage.getLocalRegistrationId()
+        reg_id = self._storage.get_local_registration_id()
         if reg_id is None:
             raise ValueError("No own device found")
 
@@ -59,16 +60,14 @@ class OMEMOSession:
         self.add_device(self._own_jid, self._own_device)
         logging.info("Our device id: %s", self._own_device)
 
-        for jid, device in self._storage.getActiveDeviceTuples():
+        for jid, device in self._storage.get_active_device_tuples():
             logging.info("Load device from storage: %s - %s", jid, device)
             self.add_device(jid, device)
 
     def build_session(self, jid: str, device_id: int, bundle: OMEMOBundle) -> None:
-        session = SessionBuilder(
-            self._storage, self._storage, self._storage, self._storage, jid, device_id
-        )
+        session = SessionBuilder(self._storage, jid, device_id)
 
-        registration_id = self._storage.getLocalRegistrationId()
+        registration_id = self._storage.get_local_registration_id()
 
         prekey = bundle.pick_prekey()
         otpk = CurvePublicKey(prekey["key"][1:])
@@ -96,27 +95,29 @@ class OMEMOSession:
 
     @property
     def own_fingerprint(self) -> str:
-        return get_fingerprint(self._storage.getIdentityKeyPair())
+        return get_fingerprint(self._storage.get_identity_key_pair())
 
     @property
     def bundle(self) -> OMEMOBundle:
         self._check_pre_key_count()
 
         bundle: dict[str, Any] = {"otpks": []}
-        for k in self._storage.loadPendingPreKeys():
-            key = k.getKeyPair().getPublicKey().serialize()
-            bundle["otpks"].append({"key": key, "id": k.getId()})
+        for k in self._storage.load_pending_pre_keys():
+            key = k.get_key_pair().get_public_key().serialize()
+            bundle["otpks"].append({"key": key, "id": k.get_id()})
 
-        ik_pair = self._storage.getIdentityKeyPair()
-        bundle["ik"] = ik_pair.getPublicKey().serialize()
+        ik_pair = self._storage.get_identity_key_pair()
+        bundle["ik"] = ik_pair.get_public_key().serialize()
 
         self._cycle_signed_pre_key(ik_pair)
 
-        spk = self._storage.loadSignedPreKey(self._storage.getCurrentSignedPreKeyId())
-        bundle["spk_signature"] = spk.getSignature()
+        spk = self._storage.load_signed_pre_key(
+            self._storage.get_current_signed_pre_key_id()
+        )
+        bundle["spk_signature"] = spk.get_signature()
         bundle["spk"] = {
-            "key": spk.getKeyPair().getPublicKey().serialize(),
-            "id": spk.getId(),
+            "key": spk.get_key_pair().get_public_key().serialize(),
+            "id": spk.get_id(),
         }
 
         return OMEMOBundle(**bundle)
@@ -186,7 +187,7 @@ class OMEMOSession:
         whisper_messages: dict[str, dict[int, tuple[bytes, bool]]] = defaultdict(dict)
 
         for jid_, device in devices_for_encryption:
-            count = self._storage.getUnacknowledgedCount(jid_, device)
+            count = self._storage.get_unacknowledged_count(jid_, device)
             if count >= UNACKNOWLEDGED_COUNT:
                 logging.warning(
                     "Set device inactive %s because of %s unacknowledged messages",
@@ -248,14 +249,14 @@ class OMEMOSession:
         )
 
     def has_trusted_keys(self, jid: str) -> bool:
-        inactive = self._storage.getInactiveSessionsKeys(jid)
-        trusted = self._storage.getTrustedFingerprints(jid)
+        inactive = self._storage.get_inactive_sessions_keys(jid)
+        trusted = self._storage.get_trusted_fingerprints(jid)
         return bool(set(trusted) - set(inactive))
 
     def devices_without_sessions(self, jid: str) -> list[int]:
         known_devices = self.get_devices(jid, without_self=True)
         missing_devices = [
-            dev for dev in known_devices if not self._storage.containsSession(jid, dev)
+            dev for dev in known_devices if not self._storage.contains_session(jid, dev)
         ]
         if missing_devices:
             logging.info("Missing device sessions for %s: %s", jid, missing_devices)
@@ -278,17 +279,17 @@ class OMEMOSession:
     ) -> tuple[bytes, str, OMEMOTrust]:
         logging.info("Process pre key message from %s", jid)
         pre_key_message = PreKeyWhisperMessage.from_bytes(key)
-        if not pre_key_message.getPreKeyId():
+        if not pre_key_message.get_pre_key_id():
             raise Exception("Received Pre Key Message without PreKey => %s" % jid)
 
         session_cipher = self._get_session_cipher(jid, device)
         key = session_cipher.decryptPkmsg(pre_key_message)
 
-        identity_key = pre_key_message.getIdentityKey()
+        identity_key = pre_key_message.get_identity_key()
         trust = self._get_trust_from_identity_key(jid, identity_key)
         fingerprint = get_fingerprint(identity_key)
 
-        self._storage.setIdentityLastSeen(jid, identity_key)
+        self._storage.set_identity_last_seen(jid, identity_key)
 
         self._xmpp_client.set_bundle()
         self.add_device(jid, device)
@@ -307,7 +308,7 @@ class OMEMOSession:
         trust = self._get_trust_from_identity_key(jid, identity_key)
         fingerprint = get_fingerprint(identity_key)
 
-        self._storage.setIdentityLastSeen(jid, identity_key)
+        self._storage.set_identity_last_seen(jid, identity_key)
 
         self.add_device(jid, device)
 
@@ -316,21 +317,21 @@ class OMEMOSession:
     def _get_identity_key_from_device(
         self, jid: str, device: int
     ) -> Optional[IdentityKey]:
-        session_record = self._storage.loadSession(jid, device)
-        return session_record.getSessionState().getRemoteIdentityKey()
+        session_record = self._storage.load_session(jid, device)
+        return session_record.get_session_state().get_remote_identity_key()
 
     def _get_trust_from_identity_key(
         self, jid: str, identity_key: IdentityKey
     ) -> OMEMOTrust:
-        trust = self._storage.getTrustForIdentity(jid, identity_key)
+        trust = self._storage.get_trust_for_identity(jid, identity_key)
         return OMEMOTrust(trust) if trust is not None else OMEMOTrust.UNDECIDED
 
     def _check_pre_key_count(self) -> None:
         # Check if enough PreKeys are available
-        pre_key_count = self._storage.getPreKeyCount()
+        pre_key_count = self._storage.get_pre_key_count()
         if pre_key_count < MIN_PREKEY_AMOUNT:
             missing_count = DEFAULT_PREKEY_AMOUNT - pre_key_count
-            self._storage.generateNewPreKeys(missing_count)
+            self._storage.generate_new_pre_keys(missing_count)
             logging.info("%s PreKeys created", missing_count)
 
     def _cycle_signed_pre_key(self, ik_pair: IdentityKeyPair) -> None:
@@ -339,35 +340,35 @@ class OMEMOSession:
         # then SPK_ARCHIVE_TIME
 
         # Check if SignedPreKey exist and create if not
-        if not self._storage.getCurrentSignedPreKeyId():
-            spk = KeyHelper.generateSignedPreKey(
-                ik_pair, self._storage.getNextSignedPreKeyId()
+        if not self._storage.get_current_signed_pre_key_id():
+            spk = KeyHelper.generate_signed_pre_key(
+                ik_pair, self._storage.get_next_signed_pre_key_id()
             )
-            self._storage.storeSignedPreKey(spk.getId(), spk)
+            self._storage.store_signed_pre_key(spk.get_id(), spk)
             logging.debug("New SignedPreKey created, because none existed")
 
         # if SPK_CYCLE_TIME is reached, generate a new SignedPreKey
         now = int(time.time())
-        timestamp = self._storage.getSignedPreKeyTimestamp(
-            self._storage.getCurrentSignedPreKeyId()
+        timestamp = self._storage.get_signed_pre_key_timestamp(
+            self._storage.get_current_signed_pre_key_id()
         )
 
         if int(timestamp) < now - SPK_CYCLE_TIME:
-            spk = KeyHelper.generateSignedPreKey(
-                ik_pair, self._storage.getNextSignedPreKeyId()
+            spk = KeyHelper.generate_signed_pre_key(
+                ik_pair, self._storage.get_next_signed_pre_key_id()
             )
-            self._storage.storeSignedPreKey(spk.getId(), spk)
+            self._storage.store_signed_pre_key(spk.get_id(), spk)
             logging.debug("Cycled SignedPreKey")
 
         # Delete all SignedPreKeys that are older than SPK_ARCHIVE_TIME
         timestamp = now - SPK_ARCHIVE_TIME
-        self._storage.removeOldSignedPreKeys(timestamp)
+        self._storage.remove_old_signed_pre_keys(timestamp)
 
     def update_devicelist(self, jid: str, devicelist: list[int]) -> None:
         for device in list(devicelist):
             if device == self.own_device:
                 continue
-            count = self._storage.getUnacknowledgedCount(jid, device)
+            count = self._storage.get_unacknowledged_count(jid, device)
             if count > UNACKNOWLEDGED_COUNT:
                 logging.warning(
                     "Ignore device because of %s unacknowledged messages: %s %s",
@@ -379,7 +380,7 @@ class OMEMOSession:
 
         self._device_store[jid] = set(devicelist)
         logging.info("Saved devices for %s", jid)
-        self._storage.setActiveState(jid, devicelist)
+        self._storage.set_active_state(jid, devicelist)
 
     def add_muc_member(self, room_jid: str, jid: str) -> None:
         logging.info("Saved MUC member %s %s", room_jid, jid)
@@ -400,7 +401,7 @@ class OMEMOSession:
 
     def remove_device(self, jid: str, device: int) -> None:
         self._device_store[jid].discard(device)
-        self._storage.setInactive(jid, device)
+        self._storage.set_inactive(jid, device)
 
     def get_devices(self, jid: str, without_self: bool = False) -> set[int]:
         devices = set(self._device_store[jid])
@@ -432,7 +433,7 @@ class OMEMOSession:
         devices_for_encryption: list[tuple[str, int]] = []
         own_devices = self.get_devices(self._own_jid, without_self=True)
         for device in own_devices:
-            if self._storage.isTrusted(self._own_jid, device):
+            if self._storage.is_trusted(self._own_jid, device):
                 devices_for_encryption.append((self._own_jid, device))
         return devices_for_encryption
 
@@ -441,7 +442,7 @@ class OMEMOSession:
         devices = self.get_devices(jid)
 
         for device in devices:
-            if self._storage.isTrusted(jid, device):
+            if self._storage.is_trusted(jid, device):
                 devices_for_encryption.append((jid, device))
         return devices_for_encryption
 

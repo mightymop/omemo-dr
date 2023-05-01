@@ -13,10 +13,10 @@ class RootKey:
         self.kdf = kdf
         self.key = key
 
-    def getKeyBytes(self) -> bytes:
+    def get_key_bytes(self) -> bytes:
         return self.key
 
-    def createChain(
+    def create_chain(
         self,
         ECPublicKey_theirRatchetKey: CurvePublicKey,
         ECKeyPair_ourRatchetKey: ECKeyPair,
@@ -26,11 +26,11 @@ class RootKey:
         else:
             domain_separator = "OMEMO Root Chain"
 
-        sharedSecret = Curve.calculateAgreement(
-            ECPublicKey_theirRatchetKey, ECKeyPair_ourRatchetKey.getPrivateKey()
+        sharedSecret = Curve.calculate_agreement(
+            ECPublicKey_theirRatchetKey, ECKeyPair_ourRatchetKey.get_private_key()
         )
 
-        derivedSecretBytes = self.kdf.deriveSecrets(
+        derivedSecretBytes = self.kdf.derive_secrets(
             sharedSecret,
             domain_separator.encode(),
             DerivedRootSecrets.SIZE,
@@ -38,6 +38,6 @@ class RootKey:
         )
 
         derivedSecrets = DerivedRootSecrets(derivedSecretBytes)
-        newRootKey = RootKey(self.kdf, derivedSecrets.getRootKey())
-        newChainKey = ChainKey(self.kdf, derivedSecrets.getChainKey(), 0)
+        newRootKey = RootKey(self.kdf, derivedSecrets.get_root_key())
+        newChainKey = ChainKey(self.kdf, derivedSecrets.get_chain_key(), 0)
         return (newRootKey, newChainKey)

@@ -38,10 +38,10 @@ class OMEMOKeyExchange(CiphertextMessage):
                 self.preKeyId = omemo_keyexchange.pk_id
                 self.signedPreKeyId = omemo_keyexchange.spk_id
 
-                self.baseKey = Curve.decodePoint(bytearray(omemo_keyexchange.ek), 0)
+                self.baseKey = Curve.decode_point(bytearray(omemo_keyexchange.ek), 0)
 
                 self.identityKey = IdentityKey(
-                    Curve.decodePoint(bytearray(omemo_keyexchange.ik), 0)
+                    Curve.decode_point(bytearray(omemo_keyexchange.ik), 0)
                 )
 
                 self.message = OMEMOMessage(serialized=omemo_keyexchange.message)
@@ -65,29 +65,29 @@ class OMEMOKeyExchange(CiphertextMessage):
 
             self.serialized = keyexchange.SerializeToString()
 
-    def getMessageVersion(self):
+    def get_message_version(self):
         return 4
 
-    def getIdentityKey(self):
+    def get_identity_key(self):
         return self.identityKey
 
-    def getRegistrationId(self):
+    def get_registration_id(self):
         return self.registrationId
 
-    def getPreKeyId(self):
+    def get_pre_key_id(self):
         return self.preKeyId
 
-    def getSignedPreKeyId(self):
+    def get_signed_pre_key_id(self):
         return self.signedPreKeyId
 
-    def getBaseKey(self):
+    def get_base_key(self):
         return self.baseKey
 
-    def getWhisperMessage(self):
+    def get_whisper_message(self):
         return self.message
 
     def serialize(self):
         return self.serialized
 
-    def getType(self):
+    def get_type(self):
         return CiphertextMessage.PREKEY_TYPE

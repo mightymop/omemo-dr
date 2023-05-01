@@ -4,7 +4,7 @@ from omemo_dr.kdf.hkdf import HKDF
 
 
 class HKDFTest(unittest.TestCase):
-    def test_vectorV3(self):
+    def test_vector_v3(self):
         ikm = bytearray(
             [
                 0x0B,
@@ -99,10 +99,10 @@ class HKDFTest(unittest.TestCase):
             ]
         )
 
-        actualOutput = HKDF(3).deriveSecrets(ikm, info, 42, salt=salt)
+        actualOutput = HKDF(3).derive_secrets(ikm, info, 42, salt=salt)
         self.assertEqual(okm, actualOutput)
 
-    def test_vectorLongV3(self):
+    def test_vector_long_v3(self):
         ikm = bytearray(
             [
                 0x00,
@@ -445,10 +445,10 @@ class HKDFTest(unittest.TestCase):
             ]
         )
 
-        actualOutput = HKDF(3).deriveSecrets(ikm, info, 82, salt=salt)
+        actualOutput = HKDF(3).derive_secrets(ikm, info, 82, salt=salt)
         self.assertEqual(okm, actualOutput)
 
-    def test_vectorV3_(self):
+    def test_vector_v3_2(self):
         ikm = bytearray(
             [
                 0x0B,
@@ -565,5 +565,5 @@ class HKDFTest(unittest.TestCase):
             ]
         )
 
-        actualOutput = HKDF(2).deriveSecrets(ikm, info, 64, salt=salt)
+        actualOutput = HKDF(2).derive_secrets(ikm, info, 64, salt=salt)
         self.assertEqual(okm, actualOutput)

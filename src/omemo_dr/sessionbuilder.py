@@ -34,12 +34,12 @@ class SessionBuilder:
     def process(
         self, sessionRecord: SessionRecord, message: PreKeyWhisperMessage
     ) -> Optional[int]:
-        messageVersion = message.getMessageVersion()
-        theirIdentityKey = message.getIdentityKey()
+        messageVersion = message.get_message_version()
+        theirIdentityKey = message.get_identity_key()
 
         unsignedPreKeyId = None
 
-        if not self._store.isTrustedIdentity(self.recipientId, theirIdentityKey):
+        if not self._store.is_trusted_identity(self.recipientId, theirIdentityKey):
             raise UntrustedIdentityException(self.recipientId, theirIdentityKey)
 
         if messageVersion in (3, 4):
@@ -47,15 +47,15 @@ class SessionBuilder:
         else:
             raise AssertionError("Unknown version %s" % messageVersion)
 
-        self._store.saveIdentity(self.recipientId, theirIdentityKey)
+        self._store.save_identity(self.recipientId, theirIdentityKey)
 
         return unsignedPreKeyId
 
     def process_message(
         self, sessionRecord: SessionRecord, message: PreKeyWhisperMessage
     ) -> Optional[int]:
-        if sessionRecord.hasSessionState(
-            message.getMessageVersion(), message.getBaseKey().serialize()
+        if sessionRecord.has_session_state(
+            message.get_message_version(), message.get_base_key().serialize()
         ):
             logger.warn(
                 "We've already setupgetMessageVersion a "
@@ -64,95 +64,103 @@ class SessionBuilder:
             )
             return None
 
-        ourSignedPreKey = self._store.loadSignedPreKey(message.getSignedPreKeyId())
-        ourSignedPreKeyPair = ourSignedPreKey.getKeyPair()
+        ourSignedPreKey = self._store.load_signed_pre_key(
+            message.get_signed_pre_key_id()
+        )
+        ourSignedPreKeyPair = ourSignedPreKey.get_key_pair()
 
         our_one_time_prekey = None
-        if message.getPreKeyId() is not None:
-            our_one_time_prekey = self._store.loadPreKey(
-                message.getPreKeyId()
-            ).getKeyPair()
+        if message.get_pre_key_id() is not None:
+            our_one_time_prekey = self._store.load_pre_key(
+                message.get_pre_key_id()
+            ).get_key_pair()
 
         parameters = BobAxolotlParameters(
-            self._store.getIdentityKeyPair(),
+            self._store.get_identity_key_pair(),
             ourSignedPreKeyPair,
             ourSignedPreKeyPair,
             our_one_time_prekey,
-            message.getIdentityKey(),
-            message.getBaseKey(),
+            message.get_identity_key(),
+            message.get_base_key(),
         )
 
-        if not sessionRecord.isFresh():
-            sessionRecord.archiveCurrentState()
+        if not sessionRecord.is_fresh():
+            sessionRecord.archive_current_state()
 
-        RatchetingSession.initializeSessionAsBob(
-            sessionRecord.getSessionState(), message.getMessageVersion(), parameters
+        RatchetingSession.initialize_session_as_bob(
+            sessionRecord.get_session_state(), message.get_message_version(), parameters
         )
-        sessionRecord.getSessionState().setLocalRegistrationId(
-            self._store.getLocalRegistrationId()
+        sessionRecord.get_session_state().set_local_registration_id(
+            self._store.get_local_registration_id()
         )
-        sessionRecord.getSessionState().setRemoteRegistrationId(
-            message.getRegistrationId()
+        sessionRecord.get_session_state().set_remote_registration_id(
+            message.get_registration_id()
         )
-        sessionRecord.getSessionState().setAliceBaseKey(
-            message.getBaseKey().serialize()
+        sessionRecord.get_session_state().set_alice_base_key(
+            message.get_base_key().serialize()
         )
 
         if (
-            message.getPreKeyId() is not None
-            and message.getPreKeyId() != Medium.MAX_VALUE
+            message.get_pre_key_id() is not None
+            and message.get_pre_key_id() != Medium.MAX_VALUE
         ):
-            return message.getPreKeyId()
+            return message.get_pre_key_id()
         else:
             return None
 
-    def processPreKeyBundle(self, preKey: PreKeyBundle) -> None:
-        if not self._store.isTrustedIdentity(self.recipientId, preKey.getIdentityKey()):
-            raise UntrustedIdentityException(self.recipientId, preKey.getIdentityKey())
+    def process_pre_key_bundle(self, preKey: PreKeyBundle) -> None:
+        if not self._store.is_trusted_identity(
+            self.recipientId, preKey.get_identity_key()
+        ):
+            raise UntrustedIdentityException(
+                self.recipientId, preKey.get_identity_key()
+            )
 
-        if preKey.getSignedPreKey() is not None and not Curve.verifySignature(
-            preKey.getIdentityKey().getPublicKey(),
-            preKey.getSignedPreKey().serialize(),
-            preKey.getSignedPreKeySignature(),
+        if preKey.get_signed_pre_key() is not None and not Curve.verify_signature(
+            preKey.get_identity_key().get_public_key(),
+            preKey.get_signed_pre_key().serialize(),
+            preKey.get_signed_pre_key_signature(),
         ):
             raise InvalidKeyException("Invalid signature on device key!")
 
-        if preKey.getSignedPreKey() is None and preKey.getPreKey() is None:
+        if preKey.get_signed_pre_key() is None and preKey.get_pre_key() is None:
             raise InvalidKeyException("Both signed and unsigned prekeys are absent!")
 
-        sessionRecord = self._store.loadSession(self.recipientId, self.deviceId)
-        ourBaseKey = Curve.generateKeyPair()
-        theirSignedPreKey = preKey.getSignedPreKey()
-        theirOneTimePreKey = preKey.getPreKey()
-        theirOneTimePreKeyId = preKey.getPreKeyId()
+        sessionRecord = self._store.load_session(self.recipientId, self.deviceId)
+        ourBaseKey = Curve.generate_key_pair()
+        theirSignedPreKey = preKey.get_signed_pre_key()
+        theirOneTimePreKey = preKey.get_pre_key()
+        theirOneTimePreKeyId = preKey.get_pre_key_id()
 
         parameters = AliceAxolotlParameters(
-            self._store.getIdentityKeyPair(),
+            self._store.get_identity_key_pair(),
             ourBaseKey,
-            preKey.getIdentityKey(),
+            preKey.get_identity_key(),
             theirSignedPreKey,
             theirSignedPreKey,
             theirOneTimePreKey,
         )
 
-        if not sessionRecord.isFresh():
-            sessionRecord.archiveCurrentState()
+        if not sessionRecord.is_fresh():
+            sessionRecord.archive_current_state()
 
-        RatchetingSession.initializeSessionAsAlice(
-            sessionRecord.getSessionState(), preKey.getSessionVersion(), parameters
+        RatchetingSession.initialize_session_as_alice(
+            sessionRecord.get_session_state(), preKey.get_session_version(), parameters
         )
 
-        sessionRecord.getSessionState().setUnacknowledgedPreKeyMessage(
-            theirOneTimePreKeyId, preKey.getSignedPreKeyId(), ourBaseKey.getPublicKey()
+        sessionRecord.get_session_state().set_unacknowledged_pre_key_message(
+            theirOneTimePreKeyId,
+            preKey.get_signed_pre_key_id(),
+            ourBaseKey.get_public_key(),
         )
-        sessionRecord.getSessionState().setLocalRegistrationId(
-            self._store.getLocalRegistrationId()
+        sessionRecord.get_session_state().set_local_registration_id(
+            self._store.get_local_registration_id()
         )
-        sessionRecord.getSessionState().setRemoteRegistrationId(
-            preKey.getRegistrationId()
+        sessionRecord.get_session_state().set_remote_registration_id(
+            preKey.get_registration_id()
         )
-        sessionRecord.getSessionState().setAliceBaseKey(
-            ourBaseKey.getPublicKey().serialize()
+        sessionRecord.get_session_state().set_alice_base_key(
+            ourBaseKey.get_public_key().serialize()
         )
-        self._store.storeSession(self.recipientId, self.deviceId, sessionRecord)
-        self._store.saveIdentity(self.recipientId, preKey.getIdentityKey())
+        self._store.store_session(self.recipientId, self.deviceId, sessionRecord)
+        self._store.save_identity(self.recipientId, preKey.get_identity_key())

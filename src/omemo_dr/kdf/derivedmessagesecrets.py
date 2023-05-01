@@ -15,11 +15,11 @@ class DerivedMessageSecrets:
         self.macKey = keys[1]  # sha256
         self.iv = keys[2]
 
-    def getCipherKey(self) -> bytes:
+    def get_cipher_key(self) -> bytes:
         return self.cipherKey
 
-    def getMacKey(self) -> bytes:
+    def get_mac_key(self) -> bytes:
         return self.macKey
 
-    def getIv(self) -> bytes:
+    def get_iv(self) -> bytes:
         return self.iv

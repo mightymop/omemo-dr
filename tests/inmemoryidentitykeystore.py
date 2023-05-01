@@ -7,23 +7,23 @@ from omemo_dr.util.keyhelper import KeyHelper
 class InMemoryIdentityKeyStore:
     def __init__(self):
         self.trustedKeys = {}
-        identityKeyPairKeys = Curve.generateKeyPair()
+        identityKeyPairKeys = Curve.generate_key_pair()
         self.identityKeyPair = IdentityKeyPair.new(
-            IdentityKey(identityKeyPairKeys.getPublicKey()),
-            identityKeyPairKeys.getPrivateKey(),
+            IdentityKey(identityKeyPairKeys.get_public_key()),
+            identityKeyPairKeys.get_private_key(),
         )
-        self.localRegistrationId = KeyHelper.generateRegistrationId()
+        self.localRegistrationId = KeyHelper.generate_registration_id()
 
-    def getIdentityKeyPair(self):
+    def get_identity_key_pair(self):
         return self.identityKeyPair
 
-    def getLocalRegistrationId(self):
+    def get_local_registration_id(self):
         return self.localRegistrationId
 
-    def saveIdentity(self, recipientId, identityKey):
+    def save_identity(self, recipientId, identityKey):
         self.trustedKeys[recipientId] = identityKey
 
-    def isTrustedIdentity(self, recipientId, identityKey):
+    def is_trusted_identity(self, recipientId, identityKey):
         if recipientId not in self.trustedKeys:
             return True
         return self.trustedKeys[recipientId] == identityKey

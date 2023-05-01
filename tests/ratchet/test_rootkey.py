@@ -8,7 +8,7 @@ from omemo_dr.ratchet.rootkey import RootKey
 
 
 class RootKeyTest(unittest.TestCase):
-    def test_rootKeyDerivationV2(self):
+    def test_root_key_derivation_v2(self):
         rootKeySeed = bytearray(
             [
                 0x7B,
@@ -233,20 +233,20 @@ class RootKeyTest(unittest.TestCase):
             ]
         )
 
-        alicePublicKey = Curve.decodePoint(alicePublic, 0)
+        alicePublicKey = Curve.decode_point(alicePublic, 0)
         assert isinstance(alicePublicKey, CurvePublicKey)
 
-        alicePrivateKey = Curve.decodePrivatePoint(alicePrivate)
+        alicePrivateKey = Curve.decode_private_point(alicePrivate)
         aliceKeyPair = ECKeyPair(alicePublicKey, alicePrivateKey)
-        bobPublicKey = Curve.decodePoint(bobPublic, 0)
+        bobPublicKey = Curve.decode_point(bobPublic, 0)
         assert isinstance(bobPublicKey, CurvePublicKey)
 
         rootKey = RootKey(HKDF(2), rootKeySeed)
-        rootKeyChainKeyPair = rootKey.createChain(bobPublicKey, aliceKeyPair)
+        rootKeyChainKeyPair = rootKey.create_chain(bobPublicKey, aliceKeyPair)
 
         nextRootKey = rootKeyChainKeyPair[0]
         nextChainKey = rootKeyChainKeyPair[1]
 
-        self.assertEqual(rootKey.getKeyBytes(), rootKeySeed)
-        self.assertEqual(nextRootKey.getKeyBytes(), nextRoot)
-        self.assertEqual(nextChainKey.getKey(), nextChain)
+        self.assertEqual(rootKey.get_key_bytes(), rootKeySeed)
+        self.assertEqual(nextRootKey.get_key_bytes(), nextRoot)
+        self.assertEqual(nextChainKey.get_key(), nextChain)

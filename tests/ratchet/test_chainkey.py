@@ -5,7 +5,7 @@ from omemo_dr.ratchet.chainkey import ChainKey
 
 
 class ChainKeyTest(unittest.TestCase):
-    def test_chainKeyDerivationV2(self):
+    def test_chain_key_derivation_v2(self):
         seed = bytearray(
             [
                 0x8A,
@@ -155,11 +155,13 @@ class ChainKeyTest(unittest.TestCase):
         )
 
         chainKey = ChainKey(HKDF(2), seed, 0)
-        self.assertEqual(chainKey.getKey(), seed)
-        self.assertEqual(chainKey.getMessageKeys().getCipherKey(), messageKey)
-        self.assertEqual(chainKey.getMessageKeys().getMacKey(), macKey)
-        self.assertEqual(chainKey.getNextChainKey().getKey(), nextChainKey)
-        self.assertEqual(chainKey.getIndex(), 0)
-        self.assertEqual(chainKey.getMessageKeys().getCounter(), 0)
-        self.assertEqual(chainKey.getNextChainKey().getIndex(), 1)
-        self.assertEqual(chainKey.getNextChainKey().getMessageKeys().getCounter(), 1)
+        self.assertEqual(chainKey.get_key(), seed)
+        self.assertEqual(chainKey.get_message_keys().get_cipher_key(), messageKey)
+        self.assertEqual(chainKey.get_message_keys().get_mac_key(), macKey)
+        self.assertEqual(chainKey.get_next_chain_key().get_key(), nextChainKey)
+        self.assertEqual(chainKey.get_index(), 0)
+        self.assertEqual(chainKey.get_message_keys().get_counter(), 0)
+        self.assertEqual(chainKey.get_next_chain_key().get_index(), 1)
+        self.assertEqual(
+            chainKey.get_next_chain_key().get_message_keys().get_counter(), 1
+        )

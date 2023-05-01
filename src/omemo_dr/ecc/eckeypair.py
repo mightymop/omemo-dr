@@ -9,8 +9,8 @@ class ECKeyPair:
         self.publicKey = publicKey
         self.privateKey = privateKey
 
-    def getPrivateKey(self) -> DjbECPrivateKey:
+    def get_private_key(self) -> DjbECPrivateKey:
         return self.privateKey
 
-    def getPublicKey(self) -> ECPublicKey:
+    def get_public_key(self) -> ECPublicKey:
         return self.publicKey

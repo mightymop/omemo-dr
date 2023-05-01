@@ -18,9 +18,9 @@ class IdentityKey:
             self.publicKey = ecPubKeyOrBytes
         else:
             assert offset is not None
-            self.publicKey = Curve.decodePoint(bytearray(ecPubKeyOrBytes), offset)
+            self.publicKey = Curve.decode_point(bytearray(ecPubKeyOrBytes), offset)
 
-    def getPublicKey(self) -> ECPublicKey:
+    def get_public_key(self) -> ECPublicKey:
         return self.publicKey
 
     def serialize(self) -> bytes:
@@ -31,7 +31,7 @@ class IdentityKey:
 
     def __eq__(self, other: object) -> bool:
         assert isinstance(other, IdentityKey)
-        return self.publicKey == other.getPublicKey()
+        return self.publicKey == other.get_public_key()
 
-    def hashCode(self) -> NoReturn:
+    def hash_code(self) -> NoReturn:
         raise Exception("IMPL ME")

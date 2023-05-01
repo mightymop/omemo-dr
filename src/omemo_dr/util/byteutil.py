@@ -38,10 +38,10 @@ class ByteUtil:
         return inp[:length]
 
     @staticmethod
-    def intsToByteHighAndLow(highValue: int, lowValue: int) -> int:
+    def ints_to_byte_high_and_low(highValue: int, lowValue: int) -> int:
         return ((highValue << 4 | lowValue) & 0xFF) % 256
 
     @staticmethod
-    def highBitsToInt(value: int) -> int:
+    def high_bits_to_int(value: int) -> int:
         bit = ord(value) if type(value) is str else value
         return (bit & 0xFF) >> 4

@@ -34,26 +34,26 @@ class BobAxolotlParameters:
         ):
             raise ValueError("Null value!")
 
-    def getOurIdentityKey(self) -> IdentityKeyPair:
+    def get_our_identity_key(self) -> IdentityKeyPair:
         return self.ourIdentityKey
 
-    def getOurSignedPreKey(self) -> ECKeyPair:
+    def get_our_signed_pre_key(self) -> ECKeyPair:
         return self.ourSignedPreKey
 
-    def getOurOneTimePreKey(self) -> Optional[ECKeyPair]:
+    def get_our_one_time_pre_key(self) -> Optional[ECKeyPair]:
         return self.ourOneTimePreKey
 
-    def getTheirIdentityKey(self) -> IdentityKey:
+    def get_their_identity_key(self) -> IdentityKey:
         return self.theirIdentityKey
 
-    def getTheirBaseKey(self) -> ECPublicKey:
+    def get_their_base_key(self) -> ECPublicKey:
         return self.theirBaseKey
 
-    def getOurRatchetKey(self) -> ECKeyPair:
+    def get_our_ratchet_key(self) -> ECKeyPair:
         return self.ourRatchetKey
 
     @staticmethod
-    def newBuilder() -> Builder:
+    def new_builder() -> Builder:
         return BobAxolotlParameters.Builder()
 
     class Builder:
@@ -65,27 +65,27 @@ class BobAxolotlParameters:
             self.theirIdentityKey = None
             self.theirBaseKey = None
 
-        def setOurIdentityKey(self, ourIdentityKey):
+        def set_our_identity_key(self, ourIdentityKey):
             self.ourIdentityKey = ourIdentityKey
             return self
 
-        def setOurSignedPreKey(self, ourSignedPreKey):
+        def set_our_signed_pre_key(self, ourSignedPreKey):
             self.ourSignedPreKey = ourSignedPreKey
             return self
 
-        def setOurOneTimePreKey(self, ourOneTimePreKey):
+        def set_our_one_time_pre_key(self, ourOneTimePreKey):
             self.ourOneTimePreKey = ourOneTimePreKey
             return self
 
-        def setOurRatchetKey(self, ourRatchetKey):
+        def set_our_ratchet_key(self, ourRatchetKey):
             self.ourRatchetKey = ourRatchetKey
             return self
 
-        def setTheirIdentityKey(self, theirIdentityKey):
+        def set_their_identity_key(self, theirIdentityKey):
             self.theirIdentityKey = theirIdentityKey
             return self
 
-        def setTheirBaseKey(self, theirBaseKey):
+        def set_their_base_key(self, theirBaseKey):
             self.theirBaseKey = theirBaseKey
             return self
 

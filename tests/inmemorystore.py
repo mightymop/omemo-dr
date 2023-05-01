@@ -15,56 +15,56 @@ class InMemoryStore(Store):
         self.signedPreKeyStore = InMemorySignedPreKeyStore()
         self.sessionStore = InMemorySessionStore()
 
-    def getIdentityKeyPair(self):
-        return self.identityKeyStore.getIdentityKeyPair()
+    def get_identity_key_pair(self):
+        return self.identityKeyStore.get_identity_key_pair()
 
-    def getLocalRegistrationId(self):
-        return self.identityKeyStore.getLocalRegistrationId()
+    def get_local_registration_id(self):
+        return self.identityKeyStore.get_local_registration_id()
 
-    def saveIdentity(self, recipientId, identityKey):
-        self.identityKeyStore.saveIdentity(recipientId, identityKey)
+    def save_identity(self, recipientId, identityKey):
+        self.identityKeyStore.save_identity(recipientId, identityKey)
 
-    def isTrustedIdentity(self, recipientId, identityKey):
-        return self.identityKeyStore.isTrustedIdentity(recipientId, identityKey)
+    def is_trusted_identity(self, recipientId, identityKey):
+        return self.identityKeyStore.is_trusted_identity(recipientId, identityKey)
 
-    def loadPreKey(self, preKeyId):
-        return self.preKeyStore.loadPreKey(preKeyId)
+    def load_pre_key(self, preKeyId):
+        return self.preKeyStore.load_pre_key(preKeyId)
 
-    def storePreKey(self, preKeyId, preKeyRecord):
-        self.preKeyStore.storePreKey(preKeyId, preKeyRecord)
+    def store_pre_key(self, preKeyId, preKeyRecord):
+        self.preKeyStore.store_pre_key(preKeyId, preKeyRecord)
 
-    def containsPreKey(self, preKeyId):
-        return self.preKeyStore.containsPreKey(preKeyId)
+    def contains_pre_key(self, preKeyId):
+        return self.preKeyStore.contains_pre_key(preKeyId)
 
-    def removePreKey(self, preKeyId):
-        self.preKeyStore.removePreKey(preKeyId)
+    def remove_pre_key(self, preKeyId):
+        self.preKeyStore.remove_pre_key(preKeyId)
 
-    def loadSession(self, recipientId, deviceId):
-        return self.sessionStore.loadSession(recipientId, deviceId)
+    def load_session(self, recipientId, deviceId):
+        return self.sessionStore.load_session(recipientId, deviceId)
 
-    def storeSession(self, recipientId, deviceId, sessionRecord):
-        self.sessionStore.storeSession(recipientId, deviceId, sessionRecord)
+    def store_session(self, recipientId, deviceId, sessionRecord):
+        self.sessionStore.store_session(recipientId, deviceId, sessionRecord)
 
-    def containsSession(self, recipientId, deviceId):
-        return self.sessionStore.containsSession(recipientId, deviceId)
+    def contains_session(self, recipientId, deviceId):
+        return self.sessionStore.contains_session(recipientId, deviceId)
 
-    def deleteSession(self, recipientId, deviceId):
-        self.sessionStore.deleteSession(recipientId, deviceId)
+    def delete_session(self, recipientId, deviceId):
+        self.sessionStore.delete_session(recipientId, deviceId)
 
-    def deleteAllSessions(self, recipientId):
-        self.sessionStore.deleteAllSessions(recipientId)
+    def delete_all_sessions(self, recipientId):
+        self.sessionStore.delete_all_sessions(recipientId)
 
-    def loadSignedPreKey(self, signedPreKeyId):
-        return self.signedPreKeyStore.loadSignedPreKey(signedPreKeyId)
+    def load_signed_pre_key(self, signedPreKeyId):
+        return self.signedPreKeyStore.load_signed_pre_key(signedPreKeyId)
 
-    def loadSignedPreKeys(self):
-        return self.signedPreKeyStore.loadSignedPreKeys()
+    def load_signed_pre_keys(self):
+        return self.signedPreKeyStore.load_signed_pre_keys()
 
-    def storeSignedPreKey(self, signedPreKeyId, signedPreKeyRecord):
-        self.signedPreKeyStore.storeSignedPreKey(signedPreKeyId, signedPreKeyRecord)
+    def store_signed_pre_key(self, signedPreKeyId, signedPreKeyRecord):
+        self.signedPreKeyStore.store_signed_pre_key(signedPreKeyId, signedPreKeyRecord)
 
-    def containsSignedPreKey(self, signedPreKeyId):
-        return self.signedPreKeyStore.containsSignedPreKey(signedPreKeyId)
+    def contains_signed_pre_key(self, signedPreKeyId):
+        return self.signedPreKeyStore.contains_signed_pre_key(signedPreKeyId)
 
-    def removeSignedPreKey(self, signedPreKeyId):
-        return self.signedPreKeyStore.containsSignedPreKey()
+    def remove_signed_pre_key(self, signedPreKeyId):
+        return self.signedPreKeyStore.contains_signed_pre_key()

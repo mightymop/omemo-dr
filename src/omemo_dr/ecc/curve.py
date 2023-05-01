@@ -19,22 +19,22 @@ class Curve:
     DJB_TYPE = 5
 
     @staticmethod
-    def _generatePrivateKey() -> bytes:
+    def _generate_private_key() -> bytes:
         rand = os.urandom(32)
         return curve.generate_private_key(rand)
 
     @staticmethod
-    def _generatePublicKey(privateKey: bytes) -> bytes:
+    def _generate_public_key(privateKey: bytes) -> bytes:
         return curve.generate_public_key(privateKey)
 
     @staticmethod
-    def generateKeyPair() -> ECKeyPair:
-        privateKey = Curve._generatePrivateKey()
-        publicKey = Curve._generatePublicKey(privateKey)
+    def generate_key_pair() -> ECKeyPair:
+        privateKey = Curve._generate_private_key()
+        publicKey = Curve._generate_public_key(privateKey)
         return ECKeyPair(CurvePublicKey(publicKey), DjbECPrivateKey(privateKey))
 
     @staticmethod
-    def decodePoint(
+    def decode_point(
         _bytes: bytearray, offset: int = 0
     ) -> Union[CurvePublicKey, EdPublicKey]:
         key_type = _bytes[0]
@@ -52,19 +52,19 @@ class Curve:
             )
 
     @staticmethod
-    def decodePrivatePoint(_bytes: bytes) -> DjbECPrivateKey:
+    def decode_private_point(_bytes: bytes) -> DjbECPrivateKey:
         return DjbECPrivateKey(bytes(_bytes))
 
     @staticmethod
-    def calculateAgreement(
+    def calculate_agreement(
         publicKey: CurvePublicKey, privateKey: DjbECPrivateKey
     ) -> bytes:
         return curve.calculate_agreement(
-            privateKey.getPrivateKey(), publicKey.get_bytes()
+            privateKey.get_private_key(), publicKey.get_bytes()
         )
 
     @staticmethod
-    def verifySignature(
+    def verify_signature(
         ecPublicSigningKey: Union[CurvePublicKey, EdPublicKey],
         message: bytes,
         signature: bytes,
@@ -80,8 +80,10 @@ class Curve:
         return result == 0
 
     @staticmethod
-    def calculateSignature(privateSigningKey: DjbECPrivateKey, message: bytes) -> bytes:
+    def calculate_signature(
+        privateSigningKey: DjbECPrivateKey, message: bytes
+    ) -> bytes:
         rand = os.urandom(64)
         return curve.calculate_signature(
-            rand, privateSigningKey.getPrivateKey(), message
+            rand, privateSigningKey.get_private_key(), message
         )

@@ -9,8 +9,8 @@ class DerivedRootSecrets:
         self.rootKey = keys[0]
         self.chainKey = keys[1]
 
-    def getRootKey(self) -> bytes:
+    def get_root_key(self) -> bytes:
         return self.rootKey
 
-    def getChainKey(self) -> bytes:
+    def get_chain_key(self) -> bytes:
         return self.chainKey

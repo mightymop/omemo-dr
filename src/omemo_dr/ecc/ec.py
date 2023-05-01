@@ -7,7 +7,7 @@ class ECPublicKey(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def getType(self) -> int:
+    def get_type(self) -> int:
         pass
 
 
@@ -17,5 +17,5 @@ class ECPrivateKey(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def getType(self) -> int:
+    def get_type(self) -> int:
         pass

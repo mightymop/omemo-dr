@@ -59,7 +59,7 @@ class PreKeyWhisperMessage(CiphertextMessage):
         prekey_message.message = whisperMessage.serialize()
         prekey_message.registrationId = registrationId
 
-        versionBytes = ByteUtil.intsToByteHighAndLow(3, 3)
+        versionBytes = ByteUtil.ints_to_byte_high_and_low(3, 3)
         messageBytes = prekey_message.SerializeToString()
 
         serialized = bytes(ByteUtil.combine(versionBytes, messageBytes))
@@ -78,7 +78,7 @@ class PreKeyWhisperMessage(CiphertextMessage):
     @classmethod
     def from_bytes(cls, serialized: bytes) -> PreKeyWhisperMessage:
         try:
-            version = ByteUtil.highBitsToInt(serialized[0])
+            version = ByteUtil.high_bits_to_int(serialized[0])
             if version != 3:
                 raise InvalidVersionException("Unknown version %s" % version)
 
@@ -102,10 +102,10 @@ class PreKeyWhisperMessage(CiphertextMessage):
             else:
                 signedPreKeyId = -1
 
-            baseKey = Curve.decodePoint(bytearray(preKeyWhisperMessage.baseKey), 0)
+            baseKey = Curve.decode_point(bytearray(preKeyWhisperMessage.baseKey), 0)
 
             identityKey = IdentityKey(
-                Curve.decodePoint(bytearray(preKeyWhisperMessage.identityKey), 0)
+                Curve.decode_point(bytearray(preKeyWhisperMessage.identityKey), 0)
             )
             message = WhisperMessage.from_bytes(preKeyWhisperMessage.message)
         except (InvalidKeyException, DecodeError) as error:
@@ -122,31 +122,31 @@ class PreKeyWhisperMessage(CiphertextMessage):
             message,
         )
 
-    def getMessageVersion(self) -> int:
+    def get_message_version(self) -> int:
         return self.messageVersion
 
-    def getIdentityKey(self):
+    def get_identity_key(self):
         return self.identityKey
 
-    def getRegistrationId(self) -> int:
+    def get_registration_id(self) -> int:
         return self.registrationId
 
-    def getPreKeyId(self) -> int:
+    def get_pre_key_id(self) -> int:
         return self.preKeyId
 
-    def getSignedPreKeyId(self) -> int:
+    def get_signed_pre_key_id(self) -> int:
         return self.signedPreKeyId
 
-    def getBaseKey(self) -> ECPublicKey:
+    def get_base_key(self) -> ECPublicKey:
         return self.ecPublicBaseKey
 
-    def getWhisperMessage(self) -> WhisperMessage:
+    def get_whisper_message(self) -> WhisperMessage:
         return self.whisperMessage
 
     def serialize(self) -> bytes:
         return self.serialized
 
-    def getType(self) -> int:
+    def get_type(self) -> int:
         return CiphertextMessage.PREKEY_TYPE
 
 

@@ -35,49 +35,49 @@ class SessionRecord:
             self.fresh = True
             self.sessionState = SessionState()
 
-    def hasSessionState(self, version: int, aliceBaseKey: bytes) -> bool:
+    def has_session_state(self, version: int, aliceBaseKey: bytes) -> bool:
         if (
-            self.sessionState.getSessionVersion() == version
-            and aliceBaseKey == self.sessionState.getAliceBaseKey()
+            self.sessionState.get_session_version() == version
+            and aliceBaseKey == self.sessionState.get_alice_base_key()
         ):
             return True
 
         for state in self.previousStates:
             if (
-                state.getSessionVersion() == version
-                and aliceBaseKey == state.getAliceBaseKey()
+                state.get_session_version() == version
+                and aliceBaseKey == state.get_alice_base_key()
             ):
                 return True
 
         return False
 
-    def getSessionState(self) -> SessionState:
+    def get_session_state(self) -> SessionState:
         return self.sessionState
 
-    def getPreviousSessionStates(self) -> list[SessionState]:
+    def get_previous_session_states(self) -> list[SessionState]:
         return self.previousStates
 
-    def isFresh(self) -> bool:
+    def is_fresh(self) -> bool:
         return self.fresh
 
-    def archiveCurrentState(self) -> None:
-        self.promoteState(SessionState())
+    def archive_current_state(self) -> None:
+        self.promote_state(SessionState())
 
-    def promoteState(self, promotedState: SessionState) -> None:
+    def promote_state(self, promotedState: SessionState) -> None:
         self.previousStates.insert(0, self.sessionState)
         self.sessionState = promotedState
         if len(self.previousStates) > self.__class__.ARCHIVED_STATES_MAX_LENGTH:
             self.previousStates.pop()
 
-    def setState(self, sessionState: SessionState) -> None:
+    def set_state(self, sessionState: SessionState) -> None:
         self.sessionState = sessionState
 
     def serialize(self) -> bytes:
         previousStructures = [
-            previousState.getStructure() for previousState in self.previousStates
+            previousState.get_structure() for previousState in self.previousStates
         ]
         record = cast(RecordStructureProto, storageprotos.RecordStructure())
-        record.currentSession.MergeFrom(self.sessionState.getStructure())
+        record.currentSession.MergeFrom(self.sessionState.get_structure())
         record.previousSessions.extend(previousStructures)
 
         return record.SerializeToString()

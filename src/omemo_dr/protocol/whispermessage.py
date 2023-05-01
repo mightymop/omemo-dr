@@ -46,7 +46,7 @@ class WhisperMessage(CiphertextMessage):
         senderIdentityKey: IdentityKey,
         receiverIdentityKey: IdentityKey,
     ) -> WhisperMessage:
-        version = ByteUtil.intsToByteHighAndLow(messageVersion, messageVersion)
+        version = ByteUtil.ints_to_byte_high_and_low(messageVersion, messageVersion)
 
         message = cast(WhisperMessageProto, whisperprotos.WhisperMessage())
         message.ratchetKey = ECPublicKey_senderRatchetKey.serialize()
@@ -55,7 +55,7 @@ class WhisperMessage(CiphertextMessage):
         message.ciphertext = ciphertext
         message = message.SerializeToString()
 
-        mac = cls.getMac(
+        mac = cls.get_mac(
             senderIdentityKey,
             receiverIdentityKey,
             macKey,
@@ -81,7 +81,7 @@ class WhisperMessage(CiphertextMessage):
             WhisperMessage.MAC_LENGTH,
         )
 
-        version = ByteUtil.highBitsToInt(messageParts[0][0])
+        version = ByteUtil.high_bits_to_int(messageParts[0][0])
         message = messageParts[1]
         _mac = messageParts[2]
 
@@ -95,7 +95,7 @@ class WhisperMessage(CiphertextMessage):
             raise InvalidMessageException("Incomplete message")
 
         try:
-            senderRatchetKey = Curve.decodePoint(
+            senderRatchetKey = Curve.decode_point(
                 bytearray(whisperMessage.ratchetKey), 0
             )
             assert isinstance(senderRatchetKey, CurvePublicKey)
@@ -110,19 +110,19 @@ class WhisperMessage(CiphertextMessage):
             whisperMessage.ciphertext,
         )
 
-    def getSenderRatchetKey(self) -> CurvePublicKey:
+    def get_sender_ratchet_key(self) -> CurvePublicKey:
         return self.senderRatchetKey
 
-    def getMessageVersion(self) -> int:
+    def get_message_version(self) -> int:
         return 3
 
-    def getCounter(self) -> int:
+    def get_counter(self) -> int:
         return self.counter
 
-    def getBody(self) -> bytes:
+    def get_body(self) -> bytes:
         return self.ciphertext
 
-    def verifyMac(
+    def verify_mac(
         self,
         senderIdentityKey: IdentityKey,
         receiverIdentityKey: IdentityKey,
@@ -131,14 +131,14 @@ class WhisperMessage(CiphertextMessage):
         parts = ByteUtil.split(
             self.serialized, len(self.serialized) - self.MAC_LENGTH, self.MAC_LENGTH
         )
-        ourMac = self.getMac(senderIdentityKey, receiverIdentityKey, macKey, parts[0])
+        ourMac = self.get_mac(senderIdentityKey, receiverIdentityKey, macKey, parts[0])
         theirMac = parts[1]
 
         if ourMac != theirMac:
             raise InvalidMessageException("Bad Mac!")
 
     @classmethod
-    def getMac(
+    def get_mac(
         cls,
         senderIdentityKey: IdentityKey,
         receiverIdentityKey: IdentityKey,
@@ -146,8 +146,8 @@ class WhisperMessage(CiphertextMessage):
         serialized: bytes,
     ) -> bytes:
         mac = hmac.new(macKey, digestmod=hashlib.sha256)
-        mac.update(senderIdentityKey.getPublicKey().serialize())
-        mac.update(receiverIdentityKey.getPublicKey().serialize())
+        mac.update(senderIdentityKey.get_public_key().serialize())
+        mac.update(receiverIdentityKey.get_public_key().serialize())
         mac.update(serialized)
         fullMac = mac.digest()
         return ByteUtil.trim(fullMac, cls.MAC_LENGTH)
@@ -155,7 +155,7 @@ class WhisperMessage(CiphertextMessage):
     def serialize(self) -> bytes:
         return self.serialized
 
-    def getType(self) -> int:
+    def get_type(self) -> int:
         return CiphertextMessage.WHISPER_TYPE
 
 

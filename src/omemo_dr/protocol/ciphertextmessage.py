@@ -19,5 +19,5 @@ class CiphertextMessage(abc.ABC):
         return
 
     @abc.abstractmethod
-    def getType(self) -> int:
+    def get_type(self) -> int:
         return

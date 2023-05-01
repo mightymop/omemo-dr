@@ -33,26 +33,26 @@ class AliceAxolotlParameters:
         ):
             raise ValueError("Null value!")
 
-    def getOurIdentityKey(self) -> IdentityKeyPair:
+    def get_our_identity_key(self) -> IdentityKeyPair:
         return self.ourIdentityKey
 
-    def getOurBaseKey(self) -> ECKeyPair:
+    def get_our_base_key(self) -> ECKeyPair:
         return self.ourBaseKey
 
-    def getTheirIdentityKey(self) -> IdentityKey:
+    def get_their_identity_key(self) -> IdentityKey:
         return self.theirIdentityKey
 
-    def getTheirSignedPreKey(self) -> ECPublicKey:
+    def get_their_signed_pre_key(self) -> ECPublicKey:
         return self.theirSignedPreKey
 
-    def getTheirOneTimePreKey(self) -> ECPublicKey:
+    def get_their_one_time_pre_key(self) -> ECPublicKey:
         return self.theirOneTimePreKey
 
-    def getTheirRatchetKey(self) -> ECPublicKey:
+    def get_their_ratchet_key(self) -> ECPublicKey:
         return self.theirRatchetKey
 
     @staticmethod
-    def newBuilder() -> AliceAxolotlParameters.Builder:
+    def new_builder() -> AliceAxolotlParameters.Builder:
         return AliceAxolotlParameters.Builder()
 
     class Builder:
@@ -64,29 +64,29 @@ class AliceAxolotlParameters:
             self.theirRatchetKey = None
             self.theirOneTimePreKey = None
 
-        def setOurIdentityKey(
+        def set_our_identity_key(
             self, ourIdentityKey: IdentityKeyPair
         ) -> AliceAxolotlParameters.Builder:
             self.ourIdentityKey = ourIdentityKey
             return self
 
-        def setOurBaseKey(self, ourBaseKey: ECKeyPair):
+        def set_our_base_key(self, ourBaseKey: ECKeyPair):
             self.ourBaseKey = ourBaseKey
             return self
 
-        def setTheirRatchetKey(self, theirRatchetKey: ECKeyPair):
+        def set_their_ratchet_key(self, theirRatchetKey: ECKeyPair):
             self.theirRatchetKey = theirRatchetKey
             return self
 
-        def setTheirIdentityKey(self, theirIdentityKey):
+        def set_their_identity_key(self, theirIdentityKey):
             self.theirIdentityKey = theirIdentityKey
             return self
 
-        def setTheirSignedPreKey(self, theirSignedPreKey):
+        def set_their_signed_pre_key(self, theirSignedPreKey):
             self.theirSignedPreKey = theirSignedPreKey
             return self
 
-        def setTheirOneTimePreKey(self, theirOneTimePreKey: ECPublicKey):
+        def set_their_one_time_pre_key(self, theirOneTimePreKey: ECPublicKey):
             self.theirOneTimePreKey = theirOneTimePreKey
             return self
 

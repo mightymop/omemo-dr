@@ -11,77 +11,77 @@ class Store:
     __metaclass__ = abc.ABCMeta
 
     @abc.abstractmethod
-    def getIdentityKeyPair(self) -> IdentityKeyPair:
+    def get_identity_key_pair(self) -> IdentityKeyPair:
         pass
 
     @abc.abstractmethod
-    def getLocalRegistrationId(self) -> int:
+    def get_local_registration_id(self) -> int:
         pass
 
     @abc.abstractmethod
-    def saveIdentity(self, recipientId: str, identityKey: IdentityKey) -> None:
+    def save_identity(self, recipientId: str, identityKey: IdentityKey) -> None:
         pass
 
     @abc.abstractmethod
-    def isTrustedIdentity(self, recipientId: str, identityKey: IdentityKey) -> bool:
+    def is_trusted_identity(self, recipientId: str, identityKey: IdentityKey) -> bool:
         pass
 
     @abc.abstractmethod
-    def loadPreKey(self, preKeyId: int) -> PreKeyRecord:
+    def load_pre_key(self, preKeyId: int) -> PreKeyRecord:
         pass
 
     @abc.abstractmethod
-    def storePreKey(self, preKeyId: int, preKeyRecord: PreKeyRecord):
+    def store_pre_key(self, preKeyId: int, preKeyRecord: PreKeyRecord):
         pass
 
     @abc.abstractmethod
-    def containsPreKey(self, preKeyId: int) -> bool:
+    def contains_pre_key(self, preKeyId: int) -> bool:
         pass
 
     @abc.abstractmethod
-    def removePreKey(self, preKeyId: int) -> None:
+    def remove_pre_key(self, preKeyId: int) -> None:
         pass
 
     @abc.abstractmethod
-    def loadSignedPreKey(self, signedPreKeyId: int) -> SignedPreKeyRecord:
+    def load_signed_pre_key(self, signedPreKeyId: int) -> SignedPreKeyRecord:
         pass
 
     @abc.abstractmethod
-    def loadSignedPreKeys(self) -> list[SignedPreKeyRecord]:
+    def load_signed_pre_keys(self) -> list[SignedPreKeyRecord]:
         pass
 
     @abc.abstractmethod
-    def storeSignedPreKey(
+    def store_signed_pre_key(
         self, signedPreKeyId: int, signedPreKeyRecord: SignedPreKeyRecord
     ) -> None:
         pass
 
     @abc.abstractmethod
-    def containsSignedPreKey(self, signedPreKeyId: int) -> bool:
+    def contains_signed_pre_key(self, signedPreKeyId: int) -> bool:
         pass
 
     @abc.abstractmethod
-    def removeSignedPreKey(self, signedPreKeyId: int) -> None:
+    def remove_signed_pre_key(self, signedPreKeyId: int) -> None:
         pass
 
     @abc.abstractmethod
-    def loadSession(self, recipientId: str, deviceId: int) -> SessionRecord:
+    def load_session(self, recipientId: str, deviceId: int) -> SessionRecord:
         pass
 
     @abc.abstractmethod
-    def storeSession(
+    def store_session(
         self, recipientId: str, deviceId: int, sessionRecord: SessionRecord
     ) -> None:
         pass
 
     @abc.abstractmethod
-    def containsSession(self, recipientId: str, deviceId: int) -> bool:
+    def contains_session(self, recipientId: str, deviceId: int) -> bool:
         pass
 
     @abc.abstractmethod
-    def deleteSession(self, recipientId: str, deviceId: int) -> None:
+    def delete_session(self, recipientId: str, deviceId: int) -> None:
         pass
 
     @abc.abstractmethod
-    def deleteAllSessions(self, recipientId: str) -> None:
+    def delete_all_sessions(self, recipientId: str) -> None:
         pass

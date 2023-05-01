@@ -193,37 +193,37 @@ class Curve25519Test(unittest.TestCase):
             ]
         )
 
-        alicePublicKey = Curve.decodePoint(alicePublic, 0)
+        alicePublicKey = Curve.decode_point(alicePublic, 0)
         assert isinstance(alicePublicKey, CurvePublicKey)
 
-        alicePrivateKey = Curve.decodePrivatePoint(alicePrivate)
+        alicePrivateKey = Curve.decode_private_point(alicePrivate)
 
-        bobPublicKey = Curve.decodePoint(bobPublic, 0)
+        bobPublicKey = Curve.decode_point(bobPublic, 0)
         assert isinstance(bobPublicKey, CurvePublicKey)
 
-        bobPrivateKey = Curve.decodePrivatePoint(bobPrivate)
+        bobPrivateKey = Curve.decode_private_point(bobPrivate)
 
-        sharedOne = Curve.calculateAgreement(alicePublicKey, bobPrivateKey)
-        sharedTwo = Curve.calculateAgreement(bobPublicKey, alicePrivateKey)
+        sharedOne = Curve.calculate_agreement(alicePublicKey, bobPrivateKey)
+        sharedTwo = Curve.calculate_agreement(bobPublicKey, alicePrivateKey)
 
         self.assertEqual(sharedOne, shared)
         self.assertEqual(sharedTwo, shared)
 
-    def test_randomAgreements(self):
+    def test_random_agreements(self):
         for i in range(0, 50):
-            alice = Curve.generateKeyPair()
-            bob = Curve.generateKeyPair()
-            sharedAlice = Curve.calculateAgreement(
-                bob.getPublicKey(), alice.getPrivateKey()
+            alice = Curve.generate_key_pair()
+            bob = Curve.generate_key_pair()
+            sharedAlice = Curve.calculate_agreement(
+                bob.get_public_key(), alice.get_private_key()
             )
-            sharedBob = Curve.calculateAgreement(
-                alice.getPublicKey(), bob.getPrivateKey()
+            sharedBob = Curve.calculate_agreement(
+                alice.get_public_key(), bob.get_private_key()
             )
             self.assertEqual(sharedAlice, sharedBob)
 
     def test_gensig(self):
-        identityKeyPair = KeyHelper.generateIdentityKeyPair()
-        KeyHelper.generateSignedPreKey(identityKeyPair, 0)
+        identityKeyPair = KeyHelper.generate_identity_key_pair()
+        KeyHelper.generate_signed_pre_key(identityKeyPair, 0)
 
     def test_signature(self):
         # aliceIdentityPrivate = bytearray([0xc0, 0x97, 0x24, 0x84, 0x12, 0xe5, 0x8b, 0xf0, 0x5d, 0xf4, 0x87, 0x96,
@@ -376,13 +376,13 @@ class Curve25519Test(unittest.TestCase):
         )
 
         # alicePrivateKey = Curve.decodePrivatePoint(aliceIdentityPrivate)
-        alicePublicKey = Curve.decodePoint(aliceIdentityPublic, 0)
+        alicePublicKey = Curve.decode_point(aliceIdentityPublic, 0)
         assert isinstance(alicePublicKey, CurvePublicKey)
 
-        aliceEphemeral = Curve.decodePoint(aliceEphemeralPublic, 0)
+        aliceEphemeral = Curve.decode_point(aliceEphemeralPublic, 0)
         assert isinstance(aliceEphemeral, CurvePublicKey)
 
-        res = Curve.verifySignature(
+        res = Curve.verify_signature(
             alicePublicKey, aliceEphemeral.serialize(), bytes(aliceSignature)
         )
         self.assertTrue(res)

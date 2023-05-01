@@ -54,7 +54,7 @@ class OMEMOMessage(CiphertextMessage):
         omemo_message.ciphertext = ciphertext
         omemo_message = omemo_message.SerializeToString()
 
-        mac = cls.getMac(senderIdentityKey, receiverIdentityKey, macKey, omemo_message)
+        mac = cls.get_mac(senderIdentityKey, receiverIdentityKey, macKey, omemo_message)
 
         authenticated_message = cast(
             OMEMOAuthenticatedMessageProto, omemoprotos.OMEMOAuthenticatedMessage()
@@ -89,7 +89,7 @@ class OMEMOMessage(CiphertextMessage):
             raise InvalidMessageException(str(error))
 
         try:
-            senderRatchetKey = Curve.decodePoint(bytearray(omemo_message.dh_pub), 0)
+            senderRatchetKey = Curve.decode_point(bytearray(omemo_message.dh_pub), 0)
             assert isinstance(senderRatchetKey, CurvePublicKey)
         except InvalidKeyException as error:
             raise InvalidMessageException(str(error))
@@ -102,19 +102,19 @@ class OMEMOMessage(CiphertextMessage):
             omemo_message.ciphertext,
         )
 
-    def getSenderRatchetKey(self) -> CurvePublicKey:
+    def get_sender_ratchet_key(self) -> CurvePublicKey:
         return self.senderRatchetKey
 
-    def getMessageVersion(self) -> int:
+    def get_message_version(self) -> int:
         return 4
 
-    def getCounter(self) -> int:
+    def get_counter(self) -> int:
         return self.counter
 
-    def getBody(self) -> bytes:
+    def get_body(self) -> bytes:
         return self.ciphertext
 
-    def verifyMac(
+    def verify_mac(
         self,
         senderIdentityKey: IdentityKey,
         receiverIdentityKey: IdentityKey,
@@ -126,14 +126,14 @@ class OMEMOMessage(CiphertextMessage):
             self.__class__.MAC_LENGTH,
         )
 
-        ourMac = self.getMac(senderIdentityKey, receiverIdentityKey, macKey, parts[0])
+        ourMac = self.get_mac(senderIdentityKey, receiverIdentityKey, macKey, parts[0])
         theirMac = parts[1]
 
         if ourMac != theirMac:
             raise InvalidMessageException("Bad Mac!")
 
     @classmethod
-    def getMac(
+    def get_mac(
         cls,
         senderIdentityKey: IdentityKey,
         receiverIdentityKey: IdentityKey,
@@ -150,7 +150,7 @@ class OMEMOMessage(CiphertextMessage):
     def serialize(self) -> bytes:
         return self.serialized
 
-    def getType(self) -> int:
+    def get_type(self) -> int:
         return CiphertextMessage.WHISPER_TYPE
 
 
