@@ -67,7 +67,6 @@ exclude = [
   "src/omemo_dr/ratchet/ratchetingsession.py",
   "src/omemo_dr/sessionbuilder.py",
   "src/omemo_dr/state/storageprotos_pb2.py",
-  "src/omemo_dr/curve/__init__.py",
   "tests/*",
 ]
 
