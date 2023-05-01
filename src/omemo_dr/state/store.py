@@ -8,7 +8,6 @@ from ..const import OMEMOTrust
 from ..identitykey import IdentityKey
 from ..identitykeypair import IdentityKeyPair
 from ..state.prekeyrecord import PreKeyRecord
-from ..util.keyhelper import IdentityKeyExtended
 from .sessionrecord import SessionRecord
 from .signedprekeyrecord import SignedPreKeyRecord
 
@@ -133,9 +132,7 @@ class Store:
         pass
 
     @abc.abstractmethod
-    def get_inactive_sessions_keys(
-        self, recipient_id: str
-    ) -> list[IdentityKeyExtended]:
+    def get_inactive_sessions_keys(self, recipient_id: str) -> list[IdentityKey]:
         pass
 
     @abc.abstractmethod
@@ -159,7 +156,7 @@ class Store:
         pass
 
     @abc.abstractmethod
-    def get_trusted_fingerprints(self, jid: str) -> list[IdentityKeyExtended]:
+    def get_trusted_fingerprints(self, jid: str) -> list[IdentityKey]:
         pass
 
     @abc.abstractmethod

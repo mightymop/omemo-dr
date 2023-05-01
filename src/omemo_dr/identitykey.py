@@ -1,8 +1,10 @@
 from __future__ import annotations
 
-from typing import NoReturn
 from typing import Optional
 from typing import Union
+
+import binascii
+import textwrap
 
 from .ecc.curve import Curve
 from .ecc.ec import ECPublicKey
@@ -26,12 +28,22 @@ class IdentityKey:
     def serialize(self) -> bytes:
         return self.public_key.serialize()
 
-    def get_fingerprint(self) -> NoReturn:
-        raise Exception("IMPL ME")
+    def get_fingerprint(self, formatted: bool = False) -> str:
+        public_key = self.serialize()
+        fingerprint = binascii.hexlify(public_key).decode()[2:]
+        if not formatted:
+            return fingerprint
+        fplen = len(fingerprint)
+        wordsize = fplen // 8
+        buf = ""
+        for word in range(0, fplen, wordsize):
+            buf += f"{fingerprint[word : word + wordsize]} "
+        buf = textwrap.fill(buf, width=36)
+        return buf.rstrip().upper()
 
     def __eq__(self, other: object) -> bool:
         assert isinstance(other, IdentityKey)
         return self.public_key == other.get_public_key()
 
-    def hash_code(self) -> NoReturn:
-        raise Exception("IMPL ME")
+    def __hash__(self) -> int:
+        return hash(self.public_key.serialize())

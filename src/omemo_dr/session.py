@@ -29,7 +29,6 @@ from .state.prekeybundle import PreKeyBundle
 from .state.store import Store
 from .structs import OMEMOBundle
 from .structs import OMEMOMessage
-from .util.keyhelper import get_fingerprint
 from .util.keyhelper import KeyHelper
 
 
@@ -110,9 +109,9 @@ class OMEMOSession:
     def storage(self) -> Any:
         return self._storage
 
-    @property
-    def own_fingerprint(self) -> str:
-        return get_fingerprint(self._storage.get_identity_key_pair())
+    def get_own_fingerprint(self, *, formatted: bool = False) -> str:
+        identity_key = self._storage.get_identity_key_pair().get_public_key()
+        return identity_key.get_fingerprint(formatted=formatted)
 
     @property
     def bundle(self) -> OMEMOBundle:
@@ -304,7 +303,7 @@ class OMEMOSession:
 
         identity_key = pre_key_message.get_identity_key()
         trust = self._get_trust_from_identity_key(jid, identity_key)
-        fingerprint = get_fingerprint(identity_key)
+        fingerprint = identity_key.get_fingerprint()
 
         self._storage.set_identity_last_seen(jid, identity_key)
 
@@ -322,8 +321,9 @@ class OMEMOSession:
         key = session_cipher.decrypt_msg(message)
 
         identity_key = self._get_identity_key_from_device(jid, device)
+        assert identity_key is not None
         trust = self._get_trust_from_identity_key(jid, identity_key)
-        fingerprint = get_fingerprint(identity_key)
+        fingerprint = identity_key.get_fingerprint()
 
         self._storage.set_identity_last_seen(jid, identity_key)
 
