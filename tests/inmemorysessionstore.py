@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from omemo_dr.state.sessionrecord import SessionRecord
 
 

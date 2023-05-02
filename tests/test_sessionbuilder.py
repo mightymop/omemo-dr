@@ -14,17 +14,18 @@ from omemo_dr.state.signedprekeyrecord import SignedPreKeyRecord
 
 from .inmemoryidentitykeystore import InMemoryIdentityKeyStore
 from .inmemorystore import InMemoryStore
+from .inmemorystore import Store
+
+ALICE_RECIPIENT_ID = 5
+BOB_RECIPIENT_ID = 2
 
 
 class SessionBuilderTest(unittest.TestCase):
-    ALICE_RECIPIENT_ID = 5
-    BOB_RECIPIENT_ID = 2
-
     def test_basic_pre_key_v3(self):
         alice_store = InMemoryStore()
         alice_session_builder = SessionBuilder(
             alice_store,
-            self.__class__.BOB_RECIPIENT_ID,
+            BOB_RECIPIENT_ID,
             1,
         )
 
@@ -48,11 +49,9 @@ class SessionBuilderTest(unittest.TestCase):
         )
 
         alice_session_builder.process_pre_key_bundle(bob_pre_key)
+        self.assertTrue(alice_store.contains_session(BOB_RECIPIENT_ID, 1))
         self.assertTrue(
-            alice_store.contains_session(self.__class__.BOB_RECIPIENT_ID, 1)
-        )
-        self.assertTrue(
-            alice_store.load_session(self.__class__.BOB_RECIPIENT_ID, 1)
+            alice_store.load_session(BOB_RECIPIENT_ID, 1)
             .get_session_state()
             .get_session_version()
             == 3
@@ -61,7 +60,7 @@ class SessionBuilderTest(unittest.TestCase):
         original_message = "L'homme est condamné à être libre"
         alice_session_cipher = SessionCipher(
             alice_store,
-            self.__class__.BOB_RECIPIENT_ID,
+            BOB_RECIPIENT_ID,
             1,
         )
         outgoing_message = alice_session_cipher.encrypt(original_message)
@@ -82,28 +81,24 @@ class SessionBuilderTest(unittest.TestCase):
             ),
         )
 
-        bob_session_cipher = SessionCipher(
-            bob_store, self.__class__.ALICE_RECIPIENT_ID, 1
-        )
+        bob_session_cipher = SessionCipher(bob_store, ALICE_RECIPIENT_ID, 1)
 
         plaintext = bob_session_cipher.decrypt_pkmsg(incoming_message)
         plaintext = plaintext.decode()
         self.assertEqual(original_message, plaintext)
         # @@TODO: in callback assertion
-        # self.assertFalse(bobStore.contains_session(self.__class__.ALICE_RECIPIENT_ID, 1))
+        # self.assertFalse(bobStore.contains_session(ALICE_RECIPIENT_ID, 1))
+
+        self.assertTrue(bob_store.contains_session(ALICE_RECIPIENT_ID, 1))
 
         self.assertTrue(
-            bob_store.contains_session(self.__class__.ALICE_RECIPIENT_ID, 1)
-        )
-
-        self.assertTrue(
-            bob_store.load_session(self.__class__.ALICE_RECIPIENT_ID, 1)
+            bob_store.load_session(ALICE_RECIPIENT_ID, 1)
             .get_session_state()
             .get_session_version()
             == 3
         )
         self.assertTrue(
-            bob_store.load_session(self.__class__.ALICE_RECIPIENT_ID, 1)
+            bob_store.load_session(ALICE_RECIPIENT_ID, 1)
             .get_session_state()
             .get_alice_base_key()
             is not None
@@ -126,12 +121,12 @@ class SessionBuilderTest(unittest.TestCase):
         alice_store = InMemoryStore()
         alice_session_builder = SessionBuilder(
             alice_store,
-            self.__class__.BOB_RECIPIENT_ID,
+            BOB_RECIPIENT_ID,
             1,
         )
         alice_session_cipher = SessionCipher(
             alice_store,
-            self.__class__.BOB_RECIPIENT_ID,
+            BOB_RECIPIENT_ID,
             1,
         )
 
@@ -175,7 +170,7 @@ class SessionBuilderTest(unittest.TestCase):
             raise AssertionError("shouldn't be trusted!")
         except Exception:
             bob_store.save_identity(
-                self.__class__.ALICE_RECIPIENT_ID,
+                ALICE_RECIPIENT_ID,
                 PreKeyWhisperMessage.from_bytes(
                     outgoing_message.serialize()
                 ).get_identity_key(),
@@ -208,7 +203,7 @@ class SessionBuilderTest(unittest.TestCase):
         alice_store = InMemoryStore()
         alice_session_builder = SessionBuilder(
             alice_store,
-            self.__class__.BOB_RECIPIENT_ID,
+            BOB_RECIPIENT_ID,
             1,
         )
 
@@ -252,19 +247,13 @@ class SessionBuilderTest(unittest.TestCase):
 
         alice_session_builder.process_pre_key_bundle(bob_pre_key)
 
-    def run_interaction(self, alice_store, bob_store):
-        """
-        :type aliceStore: AxolotlStore
-        :type  bobStore: AxolotlStore
-        """
+    def run_interaction(self, alice_store: Store, bob_store: Store) -> None:
         alice_session_cipher = SessionCipher(
             alice_store,
-            self.__class__.BOB_RECIPIENT_ID,
+            BOB_RECIPIENT_ID,
             1,
         )
-        bob_session_cipher = SessionCipher(
-            bob_store, self.__class__.ALICE_RECIPIENT_ID, 1
-        )
+        bob_session_cipher = SessionCipher(bob_store, ALICE_RECIPIENT_ID, 1)
 
         original_message = "smert ze smert"
         alice_message = alice_session_cipher.encrypt(original_message)
@@ -314,7 +303,9 @@ class SessionBuilderTest(unittest.TestCase):
             looping_plaintext = looping_plaintext.decode()
             self.assertEqual(looping_plaintext, looping_message)
 
-        alice_out_of_order_messages = []
+        alice_out_of_order_messages: list[
+            tuple[str, WhisperMessage | PreKeyWhisperMessage]
+        ] = []
 
         for i in range(0, 10):
             looping_message = (

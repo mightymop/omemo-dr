@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from omemo_dr.exceptions import InvalidKeyIdException
 from omemo_dr.state.prekeyrecord import PreKeyRecord
 
@@ -6,7 +8,7 @@ class InMemoryPreKeyStore:
     def __init__(self) -> None:
         self.store: dict[int, bytes] = {}
 
-    def load_pre_key(self, pre_key_id) -> PreKeyRecord:
+    def load_pre_key(self, pre_key_id: int) -> PreKeyRecord:
         if pre_key_id not in self.store:
             raise InvalidKeyIdException("No such prekeyRecord!")
 
