@@ -14,7 +14,7 @@ class AliceParameters:
         their_identity_key: IdentityKey,
         their_signed_pre_key: ECPublicKey,
         their_ratchet_key: ECPublicKey,
-        their_one_time_pre_key: ECPublicKey,
+        their_one_time_pre_key: ECPublicKey | None,
     ) -> None:
         self.our_base_key = our_base_key
         self.our_identity_key = our_identity_key
@@ -35,7 +35,7 @@ class AliceParameters:
     def get_their_signed_pre_key(self) -> ECPublicKey:
         return self.their_signed_pre_key
 
-    def get_their_one_time_pre_key(self) -> ECPublicKey:
+    def get_their_one_time_pre_key(self) -> ECPublicKey | None:
         return self.their_one_time_pre_key
 
     def get_their_ratchet_key(self) -> ECPublicKey:

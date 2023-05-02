@@ -62,8 +62,6 @@ exclude = [
   "src/omemo_dr/protocol/omemo_keyexchange.py",
   "src/omemo_dr/protocol/omemo_pb2.py",
   "src/omemo_dr/protocol/whisperprotos_pb2.py",
-  "src/omemo_dr/ratchet/aliceparameters.py",
-  "src/omemo_dr/ratchet/bobparameters.py",
   "src/omemo_dr/ratchet/ratchetingsession.py",
   "src/omemo_dr/sessionbuilder.py",
   "src/omemo_dr/state/storageprotos_pb2.py",

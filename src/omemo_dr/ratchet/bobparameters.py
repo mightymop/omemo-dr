@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from typing import Optional
-
 from ..ecc.ec import ECPublicKey
 from ..ecc.eckeypair import ECKeyPair
 from ..identitykey import IdentityKey
@@ -14,7 +12,7 @@ class BobParameters:
         our_identity_key: IdentityKeyPair,
         our_signed_pre_key: ECKeyPair,
         our_ratchet_key: ECKeyPair,
-        our_one_time_pre_key: Optional[ECKeyPair],
+        our_one_time_pre_key: ECKeyPair | None,
         their_identity_key: IdentityKey,
         their_base_key: ECPublicKey,
     ) -> None:
@@ -31,7 +29,7 @@ class BobParameters:
     def get_our_signed_pre_key(self) -> ECKeyPair:
         return self.our_signed_pre_key
 
-    def get_our_one_time_pre_key(self) -> Optional[ECKeyPair]:
+    def get_our_one_time_pre_key(self) -> ECKeyPair | None:
         return self.our_one_time_pre_key
 
     def get_their_identity_key(self) -> IdentityKey:
