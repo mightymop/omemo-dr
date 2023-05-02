@@ -1,6 +1,12 @@
+from __future__ import annotations
+
+from typing import cast
+
+import google.protobuf.message
 from google.protobuf.message import DecodeError
 
 from ..ecc.curve import Curve
+from ..ecc.ec import ECPublicKey
 from ..exceptions import InvalidKeyException
 from ..exceptions import InvalidMessageException
 from ..identitykey import IdentityKey
@@ -12,82 +18,122 @@ from .omemo_message import OMEMOMessage
 class OMEMOKeyExchange(CiphertextMessage):
     def __init__(
         self,
-        messageVersion=None,
-        registrationId=None,
-        preKeyId=None,
-        signedPreKeyId=None,
-        ecPublicBaseKey=None,
-        identityKey=None,
-        omemo_message=None,
-        serialized=None,
+        serialized: bytes,
+        message_version: int,
+        registration_id: int,
+        pre_key_id: int,
+        signed_pre_key_id: int,
+        ec_public_base_key: ECPublicKey,
+        identity_key: IdentityKey,
+        omemo_message: OMEMOMessage,
     ):
-        if serialized:
-            try:
-                omemo_keyexchange = omemoprotos.OMEMOKeyExchange()
-                omemo_keyexchange.ParseFromString(serialized)
+        self._message_version = message_version
+        self._registration_id = registration_id
+        self._pre_key_id = pre_key_id
+        self._signed_pre_key_id = signed_pre_key_id
+        self._base_key = ec_public_base_key
+        self._identity_key = identity_key
+        self._message = omemo_message
+        self._serialized = serialized
 
-                if (
-                    omemo_keyexchange.spk_id is None
-                    or not omemo_keyexchange.ek
-                    or not omemo_keyexchange.ik
-                    or not omemo_keyexchange.message
-                ):
-                    raise InvalidMessageException("Incomplete message")
+    @classmethod
+    def new(
+        cls,
+        message_version: int,
+        registration_id: int,
+        pre_key_id: int,
+        signed_pre_key_id: int,
+        ec_public_base_key: ECPublicKey,
+        identity_key: IdentityKey,
+        omemo_message: OMEMOMessage,
+    ) -> OMEMOKeyExchange:
+        key_exchange = cast(OMEMOKeyExchangeProto, omemoprotos.OMEMOKeyExchange())
+        key_exchange.pk_id = pre_key_id
+        key_exchange.spk_id = signed_pre_key_id
+        key_exchange.ik = identity_key.serialize()
+        key_exchange.ek = ec_public_base_key.serialize()
+        key_exchange.message = omemo_message.serialize()
 
-                self.serialized = serialized
-                self.preKeyId = omemo_keyexchange.pk_id
-                self.signedPreKeyId = omemo_keyexchange.spk_id
+        serialized = key_exchange.SerializeToString()
 
-                self.baseKey = Curve.decode_point(bytearray(omemo_keyexchange.ek), 0)
+        return cls(
+            serialized,
+            4,
+            0,
+            pre_key_id,
+            signed_pre_key_id,
+            ec_public_base_key,
+            identity_key,
+            omemo_message,
+        )
 
-                self.identityKey = IdentityKey(
-                    Curve.decode_point(bytearray(omemo_keyexchange.ik), 0)
-                )
+    @classmethod
+    def from_bytes(cls, serialized: bytes) -> OMEMOKeyExchange:
+        try:
+            key_exchange = cast(OMEMOKeyExchangeProto, omemoprotos.OMEMOKeyExchange())
+            key_exchange.ParseFromString(serialized)
 
-                self.message = OMEMOMessage(serialized=omemo_keyexchange.message)
+            if (
+                not key_exchange.spk_id
+                or not key_exchange.ek
+                or not key_exchange.ik
+                or not key_exchange.message
+            ):
+                raise InvalidMessageException("Incomplete message")
 
-            except (InvalidKeyException, DecodeError) as error:
-                raise InvalidMessageException(str(error))
+            pre_key_id = key_exchange.pk_id
+            signed_pre_key_id = key_exchange.spk_id
+            ec_public_base_key = Curve.decode_point(bytearray(key_exchange.ek), 0)
+            identity_key = IdentityKey(
+                Curve.decode_point(bytearray(key_exchange.ik), 0)
+            )
+            omemo_message = OMEMOMessage.from_bytes(key_exchange.message)
 
-        else:
-            self.preKeyId = preKeyId
-            self.signedPreKeyId = signedPreKeyId
-            self.baseKey = ecPublicBaseKey
-            self.identityKey = identityKey
-            self.message = omemo_message
+        except (InvalidKeyException, DecodeError) as error:
+            raise InvalidMessageException(str(error))
 
-            keyexchange = omemoprotos.OMEMOKeyExchange()
-            keyexchange.spk_id = signedPreKeyId
-            keyexchange.pk_id = preKeyId
-            keyexchange.ek = ecPublicBaseKey.serialize()
-            keyexchange.ik = identityKey.serialize()
-            keyexchange.message = omemo_message.serialize()
+        return cls(
+            serialized,
+            4,
+            0,
+            pre_key_id,
+            signed_pre_key_id,
+            ec_public_base_key,
+            identity_key,
+            omemo_message,
+        )
 
-            self.serialized = keyexchange.SerializeToString()
-
-    def get_message_version(self):
+    def get_message_version(self) -> int:
         return 4
 
-    def get_identity_key(self):
-        return self.identityKey
+    def get_identity_key(self) -> IdentityKey:
+        return self._identity_key
 
-    def get_registration_id(self):
-        return self.registrationId
+    def get_registration_id(self) -> int:
+        return self._registration_id
 
-    def get_pre_key_id(self):
-        return self.preKeyId
+    def get_pre_key_id(self) -> int:
+        return self._pre_key_id
 
-    def get_signed_pre_key_id(self):
-        return self.signedPreKeyId
+    def get_signed_pre_key_id(self) -> int:
+        return self._signed_pre_key_id
 
-    def get_base_key(self):
-        return self.baseKey
+    def get_base_key(self) -> ECPublicKey:
+        return self._base_key
 
-    def get_whisper_message(self):
-        return self.message
+    def get_whisper_message(self) -> OMEMOMessage:
+        return self._message
 
-    def serialize(self):
-        return self.serialized
+    def serialize(self) -> bytes:
+        return self._serialized
 
-    def get_type(self):
+    def get_type(self) -> int:
         return CiphertextMessage.PREKEY_TYPE
+
+
+class OMEMOKeyExchangeProto(google.protobuf.message.Message):
+    pk_id: int
+    spk_id: int
+    ik: bytes
+    ek: bytes
+    message: bytes
