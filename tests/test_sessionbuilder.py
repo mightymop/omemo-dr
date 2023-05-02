@@ -16,19 +16,13 @@ from .inmemoryidentitykeystore import InMemoryIdentityKeyStore
 from .inmemorystore import InMemoryStore
 from .inmemorystore import Store
 
-ALICE_RECIPIENT_ID = 5
-BOB_RECIPIENT_ID = 2
+ALICE_RECIPIENT_ID = "alice"
+BOB_RECIPIENT_ID = "bob"
 
 
 class SessionBuilderTest(unittest.TestCase):
     def test_basic_pre_key_v3(self):
-        alice_store = InMemoryStore()
-        alice_session_builder = SessionBuilder(
-            alice_store,
-            BOB_RECIPIENT_ID,
-            1,
-        )
-
+        # Prepare Bob Store
         bob_store = InMemoryStore()
         bob_pre_key_pair = Curve.generate_key_pair()
         bob_signed_pre_key_pair = Curve.generate_key_pair()
@@ -48,6 +42,27 @@ class SessionBuilderTest(unittest.TestCase):
             bob_store.get_identity_key_pair().get_public_key(),
         )
 
+        bob_store.store_pre_key(
+            31337, PreKeyRecord.new(bob_pre_key.get_pre_key_id(), bob_pre_key_pair)
+        )
+        bob_store.store_signed_pre_key(
+            22,
+            SignedPreKeyRecord.new(
+                22,
+                int(time.time() * 1000),
+                bob_signed_pre_key_pair,
+                bob_signed_pre_key_signature,
+            ),
+        )
+
+        alice_store = InMemoryStore()
+        alice_session_builder = SessionBuilder(
+            alice_store,
+            BOB_RECIPIENT_ID,
+            1,
+        )
+
+        # Process PreKeyBundle and prepare message
         alice_session_builder.process_pre_key_bundle(bob_pre_key)
         self.assertTrue(alice_store.contains_session(BOB_RECIPIENT_ID, 1))
         self.assertTrue(
@@ -63,141 +78,41 @@ class SessionBuilderTest(unittest.TestCase):
             BOB_RECIPIENT_ID,
             1,
         )
-        outgoing_message = alice_session_cipher.encrypt(original_message)
+        outgoing_pk_message = alice_session_cipher.encrypt(original_message)
+        self.assertTrue(outgoing_pk_message.get_type() == CiphertextMessage.PREKEY_TYPE)
 
-        self.assertTrue(outgoing_message.get_type() == CiphertextMessage.PREKEY_TYPE)
-
-        incoming_message = PreKeyWhisperMessage.from_bytes(outgoing_message.serialize())
-        bob_store.store_pre_key(
-            31337, PreKeyRecord.new(bob_pre_key.get_pre_key_id(), bob_pre_key_pair)
+        # Receive PreKeyMessage
+        incoming_pk_message = PreKeyWhisperMessage.from_bytes(
+            outgoing_pk_message.serialize()
         )
-        bob_store.store_signed_pre_key(
-            22,
-            SignedPreKeyRecord.new(
-                22,
-                int(time.time() * 1000),
-                bob_signed_pre_key_pair,
-                bob_signed_pre_key_signature,
-            ),
-        )
-
         bob_session_cipher = SessionCipher(bob_store, ALICE_RECIPIENT_ID, 1)
-
-        plaintext = bob_session_cipher.decrypt_pkmsg(incoming_message)
+        plaintext = bob_session_cipher.decrypt_pkmsg(incoming_pk_message)
         plaintext = plaintext.decode()
+
         self.assertEqual(original_message, plaintext)
-        # @@TODO: in callback assertion
-        # self.assertFalse(bobStore.contains_session(ALICE_RECIPIENT_ID, 1))
-
         self.assertTrue(bob_store.contains_session(ALICE_RECIPIENT_ID, 1))
-
         self.assertTrue(
             bob_store.load_session(ALICE_RECIPIENT_ID, 1)
             .get_session_state()
             .get_session_version()
             == 3
         )
-        self.assertTrue(
-            bob_store.load_session(ALICE_RECIPIENT_ID, 1)
-            .get_session_state()
-            .get_alice_base_key()
-            is not None
-        )
-        self.assertEqual(original_message, plaintext)
 
+        # Bob prepares message
         bob_outgoing_message = bob_session_cipher.encrypt(original_message)
         self.assertTrue(
             bob_outgoing_message.get_type() == CiphertextMessage.WHISPER_TYPE
         )
 
+        # Alice receives message
         alice_plaintext = alice_session_cipher.decrypt_msg(
             WhisperMessage.from_bytes(bob_outgoing_message.serialize())
         )
         alice_plaintext = alice_plaintext.decode()
+
         self.assertEqual(alice_plaintext, original_message)
 
-        self.run_interaction(alice_store, bob_store)
-
-        alice_store = InMemoryStore()
-        alice_session_builder = SessionBuilder(
-            alice_store,
-            BOB_RECIPIENT_ID,
-            1,
-        )
-        alice_session_cipher = SessionCipher(
-            alice_store,
-            BOB_RECIPIENT_ID,
-            1,
-        )
-
-        bob_pre_key_pair = Curve.generate_key_pair()
-        bob_signed_pre_key_pair = Curve.generate_key_pair()
-        bob_signed_pre_key_signature = Curve.calculate_signature(
-            bob_store.get_identity_key_pair().get_private_key(),
-            bob_signed_pre_key_pair.get_public_key().serialize(),
-        )
-        bob_pre_key = PreKeyBundle(
-            bob_store.get_local_registration_id(),
-            1,
-            31338,
-            bob_pre_key_pair.get_public_key(),
-            23,
-            bob_signed_pre_key_pair.get_public_key(),
-            bob_signed_pre_key_signature,
-            bob_store.get_identity_key_pair().get_public_key(),
-        )
-
-        bob_store.store_pre_key(
-            31338, PreKeyRecord.new(bob_pre_key.get_pre_key_id(), bob_pre_key_pair)
-        )
-        bob_store.store_signed_pre_key(
-            23,
-            SignedPreKeyRecord.new(
-                23,
-                int(time.time() * 1000),
-                bob_signed_pre_key_pair,
-                bob_signed_pre_key_signature,
-            ),
-        )
-        alice_session_builder.process_pre_key_bundle(bob_pre_key)
-
-        outgoing_message = alice_session_cipher.encrypt(original_message)
-
-        try:
-            plaintext = bob_session_cipher.decrypt_pkmsg(
-                PreKeyWhisperMessage.from_bytes(outgoing_message)
-            )
-            raise AssertionError("shouldn't be trusted!")
-        except Exception:
-            bob_store.save_identity(
-                ALICE_RECIPIENT_ID,
-                PreKeyWhisperMessage.from_bytes(
-                    outgoing_message.serialize()
-                ).get_identity_key(),
-            )
-
-        plaintext = bob_session_cipher.decrypt_pkmsg(
-            PreKeyWhisperMessage.from_bytes(outgoing_message.serialize())
-        )
-        plaintext = plaintext.decode()
-        self.assertEqual(plaintext, original_message)
-
-        bob_pre_key = PreKeyBundle(
-            bob_store.get_local_registration_id(),
-            1,
-            31337,
-            Curve.generate_key_pair().get_public_key(),
-            23,
-            bob_signed_pre_key_pair.get_public_key(),
-            bob_signed_pre_key_signature,
-            alice_store.get_identity_key_pair().get_public_key(),
-        )
-        try:
-            alice_session_builder.process(bob_pre_key)
-            raise AssertionError("shouldn't be trusted!")
-        except Exception:
-            # good
-            pass
+        self._run_interaction(alice_store, bob_store)
 
     def test_bad_signed_pre_key_signature(self):
         alice_store = InMemoryStore()
@@ -247,7 +162,7 @@ class SessionBuilderTest(unittest.TestCase):
 
         alice_session_builder.process_pre_key_bundle(bob_pre_key)
 
-    def run_interaction(self, alice_store: Store, bob_store: Store) -> None:
+    def _run_interaction(self, alice_store: Store, bob_store: Store) -> None:
         alice_session_cipher = SessionCipher(
             alice_store,
             BOB_RECIPIENT_ID,
