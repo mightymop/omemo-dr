@@ -19,13 +19,13 @@ class SessionCipherTest(unittest.TestCase):
     def test_basic_session_v3(self):
         alice_session_record = SessionRecord()
         bob_session_record = SessionRecord()
-        self.initialize_sessions_v3(
+        self._initialize_sessions_v3(
             alice_session_record.get_session_state(),
             bob_session_record.get_session_state(),
         )
-        self.run_interaction(alice_session_record, bob_session_record)
+        self._run_interaction(alice_session_record, bob_session_record)
 
-    def run_interaction(
+    def _run_interaction(
         self, alice_session_record: SessionRecord, bob_session_record: SessionRecord
     ) -> None:
         alice_store = InMemoryStore()
@@ -70,7 +70,7 @@ class SessionCipherTest(unittest.TestCase):
             )
             self.assertEqual(received_plaintext.decode(), alice_plaintext_messages[i])
 
-    def initialize_sessions_v3(
+    def _initialize_sessions_v3(
         self, alice_session_state: SessionState, bob_session_state: SessionState
     ) -> None:
         alice_identity_key_pair = Curve.generate_key_pair()
