@@ -210,7 +210,7 @@ class Curve25519Test(unittest.TestCase):
         self.assertEqual(shared_two, shared)
 
     def test_random_agreements(self):
-        for i in range(0, 50):
+        for _i in range(0, 50):
             alice = Curve.generate_key_pair()
             bob = Curve.generate_key_pair()
             shared_alice = Curve.calculate_agreement(

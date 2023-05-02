@@ -47,7 +47,9 @@ class InMemoryStore(Store):
     def load_session(self, recipient_id: str, device_id: int) -> SessionRecord:
         return self.session_store.load_session(recipient_id, device_id)
 
-    def store_session(self, recipient_id: str, device_id: int, session_record) -> None:
+    def store_session(
+        self, recipient_id: str, device_id: int, session_record: SessionRecord
+    ) -> None:
         self.session_store.store_session(recipient_id, device_id, session_record)
 
     def contains_session(self, recipient_id: str, device_id: int) -> bool:
@@ -66,7 +68,7 @@ class InMemoryStore(Store):
         return self.signed_pre_key_store.load_signed_pre_keys()
 
     def store_signed_pre_key(
-        self, signed_pre_key_id: int, signed_pre_key_record
+        self, signed_pre_key_id: int, signed_pre_key_record: SignedPreKeyRecord
     ) -> None:
         self.signed_pre_key_store.store_signed_pre_key(
             signed_pre_key_id, signed_pre_key_record
