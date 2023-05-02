@@ -10,8 +10,8 @@ from .ecc.curve import Curve
 from .exceptions import InvalidKeyException
 from .exceptions import UntrustedIdentityException
 from .protocol.prekeywhispermessage import PreKeyWhisperMessage
-from .ratchet.aliceaxolotlparameters import AliceAxolotlParameters
-from .ratchet.bobaxolotlparamaters import BobAxolotlParameters
+from .ratchet.aliceparameters import AliceParameters
+from .ratchet.bobparameters import BobParameters
 from .ratchet.ratchetingsession import RatchetingSession
 from .state.prekeybundle import PreKeyBundle
 from .state.sessionrecord import SessionRecord
@@ -75,7 +75,7 @@ class SessionBuilder:
                 message.get_pre_key_id()
             ).get_key_pair()
 
-        parameters = BobAxolotlParameters(
+        parameters = BobParameters(
             self._store.get_identity_key_pair(),
             our_signed_pre_key_pair,
             our_signed_pre_key_pair,
@@ -134,7 +134,7 @@ class SessionBuilder:
         their_one_time_pre_key = preKey.get_pre_key()
         their_one_time_pre_key_id = preKey.get_pre_key_id()
 
-        parameters = AliceAxolotlParameters(
+        parameters = AliceParameters(
             self._store.get_identity_key_pair(),
             our_base_key,
             preKey.get_identity_key(),

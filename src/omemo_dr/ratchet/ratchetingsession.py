@@ -5,8 +5,8 @@ from ..ecc.ec import ECPublicKey
 from ..kdf.hkdf import HKDF
 from ..state.sessionstate import SessionState
 from ..util.byteutil import ByteUtil
-from .aliceaxolotlparameters import AliceAxolotlParameters
-from .bobaxolotlparamaters import BobAxolotlParameters
+from .aliceparameters import AliceParameters
+from .bobparameters import BobParameters
 from .chainkey import ChainKey
 from .rootkey import RootKey
 
@@ -16,7 +16,7 @@ class RatchetingSession:
     def initialize_session_as_alice(
         session_state: SessionState,
         session_version: int,
-        parameters: AliceAxolotlParameters,
+        parameters: AliceParameters,
     ) -> None:
         session_state.set_session_version(session_version)
         session_state.set_remote_identity_key(parameters.get_their_identity_key())
@@ -74,7 +74,7 @@ class RatchetingSession:
     def initialize_session_as_bob(
         session_state: SessionState,
         session_version: int,
-        parameters: BobAxolotlParameters,
+        parameters: BobParameters,
     ) -> None:
         session_state.set_session_version(session_version)
         session_state.set_remote_identity_key(parameters.get_their_identity_key())

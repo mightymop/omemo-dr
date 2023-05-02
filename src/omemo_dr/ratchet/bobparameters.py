@@ -8,7 +8,7 @@ from ..identitykey import IdentityKey
 from ..identitykeypair import IdentityKeyPair
 
 
-class BobAxolotlParameters:
+class BobParameters:
     def __init__(
         self,
         our_identity_key: IdentityKeyPair,
@@ -54,7 +54,7 @@ class BobAxolotlParameters:
 
     @staticmethod
     def new_builder() -> Builder:
-        return BobAxolotlParameters.Builder()
+        return BobParameters.Builder()
 
     class Builder:
         def __init__(self):
@@ -90,7 +90,7 @@ class BobAxolotlParameters:
             return self
 
         def create(self):
-            return BobAxolotlParameters(
+            return BobParameters(
                 self.our_identity_key,
                 self.our_signed_pre_key,
                 self.our_ratchet_key,

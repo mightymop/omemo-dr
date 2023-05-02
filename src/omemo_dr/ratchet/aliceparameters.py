@@ -6,7 +6,7 @@ from ..identitykey import IdentityKey
 from ..identitykeypair import IdentityKeyPair
 
 
-class AliceAxolotlParameters:
+class AliceParameters:
     def __init__(
         self,
         our_identity_key: IdentityKeyPair,
@@ -52,8 +52,8 @@ class AliceAxolotlParameters:
         return self.their_ratchet_key
 
     @staticmethod
-    def new_builder() -> AliceAxolotlParameters.Builder:
-        return AliceAxolotlParameters.Builder()
+    def new_builder() -> AliceParameters.Builder:
+        return AliceParameters.Builder()
 
     class Builder:
         def __init__(self):
@@ -66,7 +66,7 @@ class AliceAxolotlParameters:
 
         def set_our_identity_key(
             self, our_identity_key: IdentityKeyPair
-        ) -> AliceAxolotlParameters.Builder:
+        ) -> AliceParameters.Builder:
             self.our_identity_key = our_identity_key
             return self
 
@@ -91,7 +91,7 @@ class AliceAxolotlParameters:
             return self
 
         def create(self):
-            return AliceAxolotlParameters(
+            return AliceParameters(
                 self.our_identity_key,
                 self.our_base_key,
                 self.their_identity_key,

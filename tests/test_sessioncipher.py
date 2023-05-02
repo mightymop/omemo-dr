@@ -4,8 +4,8 @@ from omemo_dr.ecc.curve import Curve
 from omemo_dr.identitykey import IdentityKey
 from omemo_dr.identitykeypair import IdentityKeyPair
 from omemo_dr.protocol.whispermessage import WhisperMessage
-from omemo_dr.ratchet.aliceaxolotlparameters import AliceAxolotlParameters
-from omemo_dr.ratchet.bobaxolotlparamaters import BobAxolotlParameters
+from omemo_dr.ratchet.aliceparameters import AliceParameters
+from omemo_dr.ratchet.bobparameters import BobParameters
 from omemo_dr.ratchet.ratchetingsession import RatchetingSession
 from omemo_dr.sessioncipher import SessionCipher
 from omemo_dr.state.sessionrecord import SessionRecord
@@ -118,7 +118,7 @@ class SessionCipherTest(unittest.TestCase):
         bob_ephemeral_key = bob_base_key
 
         alice_parameters = (
-            AliceAxolotlParameters.new_builder()
+            AliceParameters.new_builder()
             .set_our_identity_key(alice_identity_key)
             .set_our_base_key(alice_base_key)
             .set_their_identity_key(bob_identity_key.get_public_key())
@@ -129,7 +129,7 @@ class SessionCipherTest(unittest.TestCase):
         )
 
         bob_parameters = (
-            BobAxolotlParameters.new_builder()
+            BobParameters.new_builder()
             .set_our_identity_key(bob_identity_key)
             .set_our_one_time_pre_key(None)
             .set_our_ratchet_key(bob_ephemeral_key)
@@ -168,7 +168,7 @@ class SessionCipherTest(unittest.TestCase):
         # bobPreKey = Curve.generate_key_pair()
 
         alice_parameters = (
-            AliceAxolotlParameters.new_builder()
+            AliceParameters.new_builder()
             .set_our_base_key(alice_base_key)
             .set_our_identity_key(alice_identity_key)
             .set_their_one_time_pre_key(None)
@@ -179,7 +179,7 @@ class SessionCipherTest(unittest.TestCase):
         )
 
         bob_parameters = (
-            BobAxolotlParameters.new_builder()
+            BobParameters.new_builder()
             .set_our_ratchet_key(bob_ephemeral_key)
             .set_our_signed_pre_key(bob_base_key)
             .set_our_one_time_pre_key(None)

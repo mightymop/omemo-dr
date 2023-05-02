@@ -4,7 +4,7 @@ from omemo_dr.ecc.curve import Curve
 from omemo_dr.ecc.eckeypair import ECKeyPair
 from omemo_dr.identitykey import IdentityKey
 from omemo_dr.identitykeypair import IdentityKeyPair
-from omemo_dr.ratchet.bobaxolotlparamaters import BobAxolotlParameters
+from omemo_dr.ratchet.bobparameters import BobParameters
 from omemo_dr.ratchet.ratchetingsession import RatchetingSession
 from omemo_dr.state.sessionstate import SessionState
 
@@ -295,7 +295,7 @@ class RatchetingSessionTest(unittest.TestCase):
         alice_identity_public_key = IdentityKey(alice_identity_public, 0)
 
         parameters = (
-            BobAxolotlParameters.new_builder()
+            BobParameters.new_builder()
             .set_our_identity_key(bob_identity_key)
             .set_our_signed_pre_key(bob_base_key)
             .set_our_ratchet_key(bob_ephemeral_key)
