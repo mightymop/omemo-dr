@@ -3,11 +3,11 @@ import unittest
 from omemo_dr.ecc.curve import Curve
 from omemo_dr.identitykey import IdentityKey
 from omemo_dr.identitykeypair import IdentityKeyPair
+from omemo_dr.protocol.prekeywhispermessage import PreKeyWhisperMessage
 from omemo_dr.protocol.whispermessage import WhisperMessage
 from omemo_dr.ratchet.aliceparameters import AliceParameters
 from omemo_dr.ratchet.bobparameters import BobParameters
 from omemo_dr.ratchet.ratchetingsession import RatchetingSession
-from omemo_dr.sessionbuilder import PreKeyWhisperMessage
 from omemo_dr.sessioncipher import SessionCipher
 from omemo_dr.state.sessionrecord import SessionRecord
 from omemo_dr.state.sessionstate import SessionState
