@@ -31,11 +31,11 @@ class SessionCipherTest(unittest.TestCase):
         alice_store = InMemoryStore()
         bob_store = InMemoryStore()
 
-        alice_store.store_session(2, 1, alice_session_record)
-        bob_store.store_session(3, 1, bob_session_record)
+        alice_store.store_session("bob", 1, alice_session_record)
+        bob_store.store_session("alice", 1, bob_session_record)
 
-        alice_cipher = SessionCipher(alice_store, 2, 1)
-        bob_cipher = SessionCipher(bob_store, 3, 1)
+        alice_cipher = SessionCipher(alice_store, "bob", 1)
+        bob_cipher = SessionCipher(bob_store, "alice", 1)
 
         alice_plaintext = "This is a plaintext message."
         message = alice_cipher.encrypt(alice_plaintext)
