@@ -184,8 +184,6 @@ class SessionState:
         chain_and_index = self.get_receiver_chain(sender_ephemeral)
         assert chain_and_index is not None
         chain = chain_and_index[0]
-        if chain is None:
-            return False
 
         message_key_list = chain.messageKeys
         for message_key in message_key_list:
@@ -313,9 +311,7 @@ class SessionState:
     ) -> None:
         self.session_structure.pendingPreKey.signedPreKeyId = signed_pre_key_id
         self.session_structure.pendingPreKey.baseKey = base_key.serialize()
-
-        if pre_key_id is not None:
-            self.session_structure.pendingPreKey.preKeyId = pre_key_id
+        self.session_structure.pendingPreKey.preKeyId = pre_key_id
 
     def has_unacknowledged_pre_key_message(self) -> bool:
         return self.session_structure.HasField("pendingPreKey")

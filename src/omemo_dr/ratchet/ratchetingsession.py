@@ -107,11 +107,12 @@ class RatchetingSession:
             )
         )
 
-        if session_version >= 3 and parameters.get_our_one_time_pre_key() is not None:
+        our_one_time_pre_key = parameters.get_our_one_time_pre_key()
+        if session_version >= 3 and our_one_time_pre_key is not None:
             secrets.extend(
                 Curve.calculate_agreement(
                     parameters.get_their_base_key(),
-                    parameters.get_our_one_time_pre_key().get_private_key(),
+                    our_one_time_pre_key.get_private_key(),
                 )
             )
 
@@ -150,11 +151,11 @@ class RatchetingSession:
 
     class DerivedKeys:
         def __init__(self, root_key: RootKey, chain_key: ChainKey):
-            self.root_key = root_key
-            self.chain_key = chain_key
+            self._root_key = root_key
+            self._chain_key = chain_key
 
         def get_root_key(self):
-            return self.root_key
+            return self._root_key
 
         def get_chain_key(self):
-            return self.chain_key
+            return self._chain_key

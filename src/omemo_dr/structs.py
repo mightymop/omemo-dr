@@ -27,4 +27,4 @@ class OMEMOMessage:
     sid: int
     iv: bytes
     keys: dict[int, tuple[bytes, bool]]
-    payload: bytes
+    payload: bytes | None
