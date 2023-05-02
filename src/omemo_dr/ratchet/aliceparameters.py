@@ -23,16 +23,6 @@ class AliceParameters:
         self.their_identity_key = their_identity_key
         self.their_one_time_pre_key = their_one_time_pre_key
 
-        if (
-            our_base_key is None
-            or our_identity_key is None
-            or their_signed_pre_key is None
-            or their_ratchet_key is None
-            or their_identity_key is None
-            or their_signed_pre_key is None
-        ):
-            raise ValueError("Null value!")
-
     def get_our_identity_key(self) -> IdentityKeyPair:
         return self.our_identity_key
 
@@ -50,52 +40,3 @@ class AliceParameters:
 
     def get_their_ratchet_key(self) -> ECPublicKey:
         return self.their_ratchet_key
-
-    @staticmethod
-    def new_builder() -> AliceParameters.Builder:
-        return AliceParameters.Builder()
-
-    class Builder:
-        def __init__(self):
-            self.our_identity_key = None
-            self.our_base_key = None
-            self.their_identity_key = None
-            self.their_signed_pre_key = None
-            self.their_ratchet_key = None
-            self.their_one_time_pre_key = None
-
-        def set_our_identity_key(
-            self, our_identity_key: IdentityKeyPair
-        ) -> AliceParameters.Builder:
-            self.our_identity_key = our_identity_key
-            return self
-
-        def set_our_base_key(self, our_base_key: ECKeyPair):
-            self.our_base_key = our_base_key
-            return self
-
-        def set_their_ratchet_key(self, their_ratchet_key: ECKeyPair):
-            self.their_ratchet_key = their_ratchet_key
-            return self
-
-        def set_their_identity_key(self, their_identity_key):
-            self.their_identity_key = their_identity_key
-            return self
-
-        def set_their_signed_pre_key(self, their_signed_pre_key):
-            self.their_signed_pre_key = their_signed_pre_key
-            return self
-
-        def set_their_one_time_pre_key(self, their_one_time_pre_key: ECPublicKey):
-            self.their_one_time_pre_key = their_one_time_pre_key
-            return self
-
-        def create(self):
-            return AliceParameters(
-                self.our_identity_key,
-                self.our_base_key,
-                self.their_identity_key,
-                self.their_signed_pre_key,
-                self.their_ratchet_key,
-                self.their_one_time_pre_key,
-            )

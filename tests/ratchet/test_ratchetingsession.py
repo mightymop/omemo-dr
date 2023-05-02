@@ -294,15 +294,13 @@ class RatchetingSessionTest(unittest.TestCase):
         # alice_ephemeral_public_key = Curve.decode_point(alice_ephemeral_public, 0)
         alice_identity_public_key = IdentityKey(alice_identity_public, 0)
 
-        parameters = (
-            BobParameters.new_builder()
-            .set_our_identity_key(bob_identity_key)
-            .set_our_signed_pre_key(bob_base_key)
-            .set_our_ratchet_key(bob_ephemeral_key)
-            .set_our_one_time_pre_key(None)
-            .set_their_identity_key(alice_identity_public_key)
-            .set_their_base_key(alice_base_public_key)
-            .create()
+        parameters = BobParameters(
+            bob_identity_key,
+            bob_base_key,
+            bob_ephemeral_key,
+            None,
+            alice_identity_public_key,
+            alice_base_public_key,
         )
 
         session = SessionState()
