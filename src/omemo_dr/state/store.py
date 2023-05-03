@@ -156,7 +156,7 @@ class Store:
         pass
 
     @abc.abstractmethod
-    def get_trusted_fingerprints(self, jid: str) -> list[IdentityKey]:
+    def get_trusted_fingerprints(self, address: str) -> list[IdentityKey]:
         pass
 
     @abc.abstractmethod
@@ -164,11 +164,11 @@ class Store:
         pass
 
     @abc.abstractmethod
-    def set_active_state(self, jid: str, devicelist: list[int]) -> None:
+    def set_active_state(self, address: str, devicelist: list[int]) -> None:
         pass
 
     @abc.abstractmethod
-    def set_inactive(self, jid: str, device_id: int) -> None:
+    def set_inactive(self, address: str, device_id: int) -> None:
         pass
 
     @abc.abstractmethod
