@@ -21,6 +21,7 @@ from .const import UNACKNOWLEDGED_COUNT
 from .ecc.djbec import CurvePublicKey
 from .identitykey import IdentityKey
 from .identitykeypair import IdentityKeyPair
+from .observable import Observable
 from .protocol.prekeywhispermessage import PreKeyWhisperMessage
 from .protocol.whispermessage import WhisperMessage
 from .sessionbuilder import SessionBuilder
@@ -31,21 +32,22 @@ from .structs import OMEMOBundle
 from .structs import OMEMOMessage
 from .util.keyhelper import KeyHelper
 
+log = logging.getLogger(__name__)
 
-class OMEMOSession:
+
+class OMEMOSession(Observable):
     def __init__(
         self,
         own_jid: str,
         storage: Store,
-        xmpp_client: Any,
     ) -> None:
+        Observable.__init__(self, log)
         self._device_store: dict[str, set[int]] = defaultdict(set)
         self._muc_member_store: dict[str, set[str]] = defaultdict(set)
         self._session_ciphers: dict[str, dict[int, SessionCipher]] = defaultdict(dict)
 
         self._own_jid = own_jid
         self._storage = storage
-        self._xmpp_client = xmpp_client
 
         if self._storage.needs_init():
             logging.info("Generating OMEMO keys")
@@ -113,8 +115,7 @@ class OMEMOSession:
         identity_key = self._storage.get_identity_key_pair().get_public_key()
         return identity_key.get_fingerprint(formatted=formatted)
 
-    @property
-    def bundle(self) -> OMEMOBundle:
+    def get_bundle(self) -> OMEMOBundle:
         self._check_pre_key_count()
 
         bundle: dict[str, Any] = {"otpks": []}
@@ -307,8 +308,8 @@ class OMEMOSession:
 
         self._storage.set_identity_last_seen(jid, identity_key)
 
-        self._xmpp_client.set_bundle()
         self.add_device(jid, device)
+        self._notify("republish-bundle", self.get_bundle())
         return key, fingerprint, trust
 
     def _process_message(
@@ -471,4 +472,4 @@ class OMEMOSession:
         return self.own_device in self.get_devices(self._own_jid)
 
     def destroy(self) -> None:
-        self._xmpp_client = None
+        self._unregister_signals()
