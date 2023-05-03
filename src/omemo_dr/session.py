@@ -270,7 +270,7 @@ class OMEMOSession(Observable):
         trusted = self._storage.get_trusted_fingerprints(jid)
         return bool(set(trusted) - set(inactive))
 
-    def devices_without_sessions(self, jid: str) -> list[int]:
+    def get_devices_without_sessions(self, jid: str) -> list[int]:
         known_devices = self.get_devices(jid, without_self=True)
         missing_devices = [
             dev for dev in known_devices if not self._storage.contains_session(jid, dev)
@@ -456,18 +456,9 @@ class OMEMOSession(Observable):
                 devices_for_encryption.append((jid, device))
         return devices_for_encryption
 
-    @property
-    def own_device(self) -> int:
+    def get_own_device(self) -> int:
         return self._own_device_id
 
-    @property
-    def devices_for_publish(self) -> set[int]:
-        devices = self.get_devices(self._own_jid)
-        if self.own_device not in devices:
-            devices.add(self.own_device)
-        return devices
-
-    @property
     def is_own_device_published(self) -> bool:
         return self.own_device in self.get_devices(self._own_jid)
 
