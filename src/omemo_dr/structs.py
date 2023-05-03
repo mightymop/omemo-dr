@@ -6,6 +6,15 @@ import random
 from dataclasses import dataclass
 
 
+@dataclass
+class OMEMOConfig:
+    default_prekey_amount: int
+    min_prekey_amount: int
+    spk_archive_seconds: int
+    spk_cycle_seconds: int
+    unacknowledged_count: int
+
+
 class PreKey(TypedDict):
     key: bytes
     id: int

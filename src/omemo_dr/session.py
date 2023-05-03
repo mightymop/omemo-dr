@@ -12,12 +12,7 @@ from .aes import aes_decrypt
 from .aes import aes_encrypt
 from .aes import get_new_iv
 from .aes import get_new_key
-from .const import DEFAULT_PREKEY_AMOUNT
-from .const import MIN_PREKEY_AMOUNT
 from .const import OMEMOTrust
-from .const import SPK_ARCHIVE_TIME
-from .const import SPK_CYCLE_TIME
-from .const import UNACKNOWLEDGED_COUNT
 from .ecc.djbec import CurvePublicKey
 from .identitykey import IdentityKey
 from .identitykeypair import IdentityKeyPair
@@ -29,6 +24,7 @@ from .sessioncipher import SessionCipher
 from .state.prekeybundle import PreKeyBundle
 from .state.store import Store
 from .structs import OMEMOBundle
+from .structs import OMEMOConfig
 from .structs import OMEMOMessage
 from .util.keyhelper import KeyHelper
 
@@ -36,11 +32,7 @@ log = logging.getLogger(__name__)
 
 
 class OMEMOSession(Observable):
-    def __init__(
-        self,
-        own_address: str,
-        storage: Store,
-    ) -> None:
+    def __init__(self, own_address: str, storage: Store, config: OMEMOConfig) -> None:
         Observable.__init__(self, log)
         self._device_store: dict[str, set[int]] = defaultdict(set)
         self._group_member_store: dict[str, set[str]] = defaultdict(set)
@@ -48,6 +40,7 @@ class OMEMOSession(Observable):
 
         self._own_address = own_address
         self._storage = storage
+        self._config = config
 
         if self._storage.needs_init():
             logging.info("Generating OMEMO keys")
@@ -74,7 +67,7 @@ class OMEMOSession(Observable):
         )
         self._storage.store_signed_pre_key(signed_pre_key.get_id(), signed_pre_key)
 
-        self._generate_pre_keys(DEFAULT_PREKEY_AMOUNT)
+        self._generate_pre_keys(self._config.default_prekey_amount)
 
         return own_device_id
 
@@ -207,7 +200,7 @@ class OMEMOSession(Observable):
 
         for address_, device in devices_for_encryption:
             count = self._storage.get_unacknowledged_count(address_, device)
-            if count >= UNACKNOWLEDGED_COUNT:
+            if count >= self._config.unacknowledged_count:
                 logging.warning(
                     "Set device inactive %s because of %s unacknowledged messages",
                     device,
@@ -351,31 +344,31 @@ class OMEMOSession(Observable):
     def _check_pre_key_count(self) -> None:
         # Check if enough PreKeys are available
         pre_key_count = self._storage.get_pre_key_count()
-        if pre_key_count < MIN_PREKEY_AMOUNT:
-            missing_count = DEFAULT_PREKEY_AMOUNT - pre_key_count
+        if pre_key_count < self._config.min_prekey_amount:
+            missing_count = self._config.default_prekey_amount - pre_key_count
             self._generate_pre_keys(missing_count)
             logging.info("%s PreKeys created", missing_count)
 
     def _cycle_signed_pre_key(self, ik_pair: IdentityKeyPair) -> None:
-        # Publish every SPK_CYCLE_TIME a new SignedPreKey
+        # Publish every spk_cycle_seconds a new SignedPreKey
         # Delete all existing SignedPreKeys that are older
-        # then SPK_ARCHIVE_TIME
+        # then spk_archive_seconds
 
-        # if SPK_CYCLE_TIME is reached, generate a new SignedPreKey
+        # if spk_cycle_seconds is reached, generate a new SignedPreKey
         now = int(time.time())
         timestamp = self._storage.get_signed_pre_key_timestamp(
             self._storage.get_current_signed_pre_key_id()
         )
 
-        if int(timestamp) < now - SPK_CYCLE_TIME:
+        if int(timestamp) < now - self._config.spk_cycle_seconds:
             spk = KeyHelper.generate_signed_pre_key(
                 ik_pair, self._storage.get_next_signed_pre_key_id()
             )
             self._storage.store_signed_pre_key(spk.get_id(), spk)
             logging.debug("Cycled SignedPreKey")
 
-        # Delete all SignedPreKeys that are older than SPK_ARCHIVE_TIME
-        timestamp = now - SPK_ARCHIVE_TIME
+        # Delete all SignedPreKeys that are older than spk_archive_seconds
+        timestamp = now - self._config.spk_archive_seconds
         self._storage.remove_old_signed_pre_keys(timestamp)
 
     def update_devicelist(self, address: str, devicelist: list[int]) -> None:
@@ -383,7 +376,7 @@ class OMEMOSession(Observable):
             if device == self.get_own_device():
                 continue
             count = self._storage.get_unacknowledged_count(address, device)
-            if count > UNACKNOWLEDGED_COUNT:
+            if count > self._config.unacknowledged_count:
                 logging.warning(
                     "Ignore device because of %s unacknowledged messages: %s %s",
                     count,
