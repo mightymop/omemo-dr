@@ -23,8 +23,8 @@ class InMemoryStore(Store):
     def get_identity_key_pair(self) -> IdentityKeyPair:
         return self.identity_key_store.get_identity_key_pair()
 
-    def get_local_registration_id(self) -> int:
-        return self.identity_key_store.get_local_registration_id()
+    def get_our_device_id(self) -> int:
+        return self.identity_key_store.get_our_device_id()
 
     def save_identity(self, recipient_id: str, identity_key: IdentityKey) -> None:
         self.identity_key_store.save_identity(recipient_id, identity_key)

@@ -25,13 +25,13 @@ prekeys.
 
 ```python
     identity_key_pair = KeyHelper.generate_identity_key_pair()
-    registration_id   = KeyHelper.generate_registration_id()
+    device_id         = KeyHelper.generate_device_id()
     pre_keys          = KeyHelper.generate_pre_keys(start_id, 100)
     last_resort_key   = KeyHelper.generate_last_resort_key()
     signed_pre_key    = KeyHelper.generate_signed_pre_key(identity_key_pair, 5)
 
     #Store identity_key_pair somewhere durable and safe.
-    #Store registration_id somewhere durable and safe.
+    #Store device_id somewhere durable and safe.
 
     #Store pre_keys in PreKeyStore.
     #Store signed prekey in SignedPreKeyStore.

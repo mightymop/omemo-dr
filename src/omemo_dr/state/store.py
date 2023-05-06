@@ -29,7 +29,7 @@ class Store:
         pass
 
     @abc.abstractmethod
-    def get_local_registration_id(self) -> int:
+    def get_our_device_id(self) -> int:
         pass
 
     @abc.abstractmethod

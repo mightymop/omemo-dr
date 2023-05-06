@@ -32,7 +32,7 @@ class SessionBuilderTest(unittest.TestCase):
         )
 
         bob_pre_key = PreKeyBundle(
-            bob_store.get_local_registration_id(),
+            bob_store.get_our_device_id(),
             1,
             31337,
             bob_pre_key_pair.get_public_key(),
@@ -136,7 +136,7 @@ class SessionBuilderTest(unittest.TestCase):
             modified_signature[int(i / 8)] ^= 0x01 << (i % 8)
 
             bob_pre_key = PreKeyBundle(
-                bob_identity_key_store.get_local_registration_id(),
+                bob_identity_key_store.get_our_device_id(),
                 1,
                 31337,
                 bob_pre_key_pair.get_public_key(),
@@ -150,7 +150,7 @@ class SessionBuilderTest(unittest.TestCase):
                 alice_session_builder.process_pre_key_bundle(bob_pre_key)
 
         bob_pre_key = PreKeyBundle(
-            bob_identity_key_store.get_local_registration_id(),
+            bob_identity_key_store.get_our_device_id(),
             1,
             31337,
             bob_pre_key_pair.get_public_key(),

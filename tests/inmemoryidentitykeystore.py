@@ -14,13 +14,13 @@ class InMemoryIdentityKeyStore:
             IdentityKey(identity_key_pair_keys.get_public_key()),
             identity_key_pair_keys.get_private_key(),
         )
-        self.local_registration_id = KeyHelper.generate_registration_id()
+        self.our_device_id = KeyHelper.generate_device_id()
 
     def get_identity_key_pair(self) -> IdentityKeyPair:
         return self.identity_key_pair
 
-    def get_local_registration_id(self) -> int:
-        return self.local_registration_id
+    def get_our_device_id(self) -> int:
+        return self.our_device_id
 
     def save_identity(self, recipient_id: str, identity_key: IdentityKey) -> None:
         self.trusted_keys[recipient_id] = identity_key

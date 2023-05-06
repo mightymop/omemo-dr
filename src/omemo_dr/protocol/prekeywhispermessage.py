@@ -22,7 +22,7 @@ class PreKeyWhisperMessage(CiphertextMessage):
         self,
         serialized: bytes,
         message_version: int,
-        registration_id: int,
+        device_id: int,
         pre_key_id: int,
         signed_pre_key_id: int,
         ec_public_base_key: ECPublicKey,
@@ -31,7 +31,7 @@ class PreKeyWhisperMessage(CiphertextMessage):
     ) -> None:
         self._serialized = serialized
         self._message_version = message_version
-        self._registration_id = registration_id
+        self._device_id = device_id
         self._pre_key_id = pre_key_id
         self._signed_pre_key_id = signed_pre_key_id
         self._ec_public_base_key = ec_public_base_key
@@ -42,7 +42,7 @@ class PreKeyWhisperMessage(CiphertextMessage):
     def new(
         cls,
         message_version: int,
-        registration_id: int,
+        device_id: int,
         pre_key_id: int,
         signed_pre_key_id: int,
         ec_public_base_key: ECPublicKey,
@@ -57,7 +57,7 @@ class PreKeyWhisperMessage(CiphertextMessage):
         prekey_message.baseKey = ec_public_base_key.serialize()
         prekey_message.identityKey = identity_key.serialize()
         prekey_message.message = whisper_message.serialize()
-        prekey_message.registrationId = registration_id
+        prekey_message.registrationId = device_id
 
         version_bytes = ByteUtil.ints_to_byte_high_and_low(3, 3)
         message_bytes = prekey_message.SerializeToString()
@@ -67,7 +67,7 @@ class PreKeyWhisperMessage(CiphertextMessage):
         return cls(
             serialized,
             message_version,
-            registration_id,
+            device_id,
             pre_key_id,
             signed_pre_key_id,
             ec_public_base_key,
@@ -95,7 +95,7 @@ class PreKeyWhisperMessage(CiphertextMessage):
             ):
                 raise InvalidMessageException("Incomplete message")
 
-            registration_id = pre_key_whisper_message.registrationId
+            device_id = pre_key_whisper_message.registrationId
             pre_key_id = pre_key_whisper_message.preKeyId
             signed_pre_key_id = pre_key_whisper_message.signedPreKeyId
 
@@ -111,7 +111,7 @@ class PreKeyWhisperMessage(CiphertextMessage):
         return cls(
             serialized,
             version,
-            registration_id,
+            device_id,
             pre_key_id,
             signed_pre_key_id,
             base_key,
@@ -125,8 +125,8 @@ class PreKeyWhisperMessage(CiphertextMessage):
     def get_identity_key(self) -> IdentityKey:
         return self._identity_key
 
-    def get_registration_id(self) -> int:
-        return self._registration_id
+    def get_device_id(self) -> int:
+        return self._device_id
 
     def get_pre_key_id(self) -> int:
         return self._pre_key_id

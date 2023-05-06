@@ -20,7 +20,7 @@ class OMEMOKeyExchange(CiphertextMessage):
         self,
         serialized: bytes,
         message_version: int,
-        registration_id: int,
+        device_id: int,
         pre_key_id: int,
         signed_pre_key_id: int,
         ec_public_base_key: ECPublicKey,
@@ -28,7 +28,7 @@ class OMEMOKeyExchange(CiphertextMessage):
         omemo_message: OMEMOMessage,
     ):
         self._message_version = message_version
-        self._registration_id = registration_id
+        self._device_id = device_id
         self._pre_key_id = pre_key_id
         self._signed_pre_key_id = signed_pre_key_id
         self._base_key = ec_public_base_key
@@ -40,7 +40,7 @@ class OMEMOKeyExchange(CiphertextMessage):
     def new(
         cls,
         message_version: int,
-        registration_id: int,
+        device_id: int,
         pre_key_id: int,
         signed_pre_key_id: int,
         ec_public_base_key: ECPublicKey,
@@ -109,8 +109,8 @@ class OMEMOKeyExchange(CiphertextMessage):
     def get_identity_key(self) -> IdentityKey:
         return self._identity_key
 
-    def get_registration_id(self) -> int:
-        return self._registration_id
+    def get_device_id(self) -> int:
+        return self._device_id
 
     def get_pre_key_id(self) -> int:
         return self._pre_key_id

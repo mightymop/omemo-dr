@@ -335,16 +335,16 @@ class SessionState:
     def clear_unacknowledged_pre_key_message(self) -> None:
         self.session_structure.ClearField("pendingPreKey")
 
-    def set_remote_registration_id(self, registration_id: int) -> None:
-        self.session_structure.remoteRegistrationId = registration_id
+    def set_remote_device_id(self, device_id: int) -> None:
+        self.session_structure.remoteRegistrationId = device_id
 
-    def get_remote_registration_id(self) -> int:
+    def get_remote_device_id(self) -> int:
         return self.session_structure.remoteRegistrationId
 
-    def set_local_registration_id(self, registration_id: int) -> None:
-        self.session_structure.localRegistrationId = registration_id
+    def set_our_device_id(self, device_id: int) -> None:
+        self.session_structure.localRegistrationId = device_id
 
-    def get_local_registration_id(self) -> int:
+    def get_our_device_id(self) -> int:
         return self.session_structure.localRegistrationId
 
     def serialize(self) -> bytes:

@@ -47,7 +47,7 @@ class OMEMOSession(Observable):
             logging.info("Generating OMEMO keys")
             self._own_device_id = self._generate_keys()
         else:
-            self._own_device_id = self._storage.get_local_registration_id()
+            self._own_device_id = self._storage.get_our_device_id()
 
         self.add_device(self._own_address, self._own_device_id)
         logging.info("Our device id: %s", self._own_device_id)

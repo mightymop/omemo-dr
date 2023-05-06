@@ -87,12 +87,10 @@ class SessionBuilder:
             message.get_message_version(),
             parameters,
         )
-        session_record.get_session_state().set_local_registration_id(
-            self._store.get_local_registration_id()
+        session_record.get_session_state().set_our_device_id(
+            self._store.get_our_device_id()
         )
-        session_record.get_session_state().set_remote_registration_id(
-            message.get_registration_id()
-        )
+        session_record.get_session_state().set_remote_device_id(message.get_device_id())
         session_record.get_session_state().set_alice_base_key(
             message.get_base_key().serialize()
         )
@@ -143,11 +141,11 @@ class SessionBuilder:
             pre_key.get_signed_pre_key_id(),
             our_base_key.get_public_key(),
         )
-        session_record.get_session_state().set_local_registration_id(
-            self._store.get_local_registration_id()
+        session_record.get_session_state().set_our_device_id(
+            self._store.get_our_device_id()
         )
-        session_record.get_session_state().set_remote_registration_id(
-            pre_key.get_registration_id()
+        session_record.get_session_state().set_remote_device_id(
+            pre_key.get_remote_device_id()
         )
         session_record.get_session_state().set_alice_base_key(
             our_base_key.get_public_key().serialize()

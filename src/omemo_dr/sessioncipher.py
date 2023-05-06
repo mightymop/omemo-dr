@@ -70,11 +70,11 @@ class SessionCipher:
 
         if session_state.has_unacknowledged_pre_key_message():
             items = session_state.get_unacknowledged_pre_key_message_items()
-            local_registrationid = session_state.get_local_registration_id()
+            our_device_id = session_state.get_our_device_id()
 
             ciphertext_message = PreKeyWhisperMessage.new(
                 session_version,
-                local_registrationid,
+                our_device_id,
                 items.get_pre_key_id(),
                 items.get_signed_pre_key_id(),
                 items.get_base_key(),

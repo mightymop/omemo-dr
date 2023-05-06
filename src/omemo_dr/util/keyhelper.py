@@ -28,7 +28,7 @@ class KeyHelper:
         return identity_key_pair
 
     @staticmethod
-    def generate_registration_id() -> int:
+    def generate_device_id() -> int:
         """
         Generate a registration ID.  Clients should only do this once,
         at install time.
