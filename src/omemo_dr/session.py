@@ -23,6 +23,7 @@ from .sessionbuilder import SessionBuilder
 from .sessioncipher import SessionCipher
 from .state.prekeybundle import PreKeyBundle
 from .state.store import Store
+from .structs import IdentityInfo
 from .structs import OMEMOBundle
 from .structs import OMEMOConfig
 from .structs import OMEMOMessage
@@ -265,6 +266,14 @@ class OMEMOSession(Observable):
         trusted = self._storage.get_trusted_fingerprints(address)
         return bool(set(trusted) - set(inactive))
 
+    def get_identity_infos(self, address: str) -> list[IdentityInfo]:
+        if self._is_group_address(address):
+            members = list(self.get_group_members(address))
+            identity_infos = self._storage.get_identity_infos(members)
+        else:
+            identity_infos = self._storage.get_identity_infos(address)
+        return identity_infos
+
     def get_devices_without_sessions(self, address: str) -> list[int]:
         known_devices = self.get_devices(address, without_self=True)
         missing_devices = [
@@ -388,6 +397,9 @@ class OMEMOSession(Observable):
         self._device_store[address] = set(devicelist)
         logging.info("Saved devices for %s", address)
         self._storage.set_active_state(address, devicelist)
+
+    def _is_group_address(self, address: str) -> bool:
+        return address in self._group_member_store
 
     def add_group_member(self, group_address: str, address: str) -> None:
         logging.info("Saved group member %s %s", group_address, address)

@@ -5,6 +5,20 @@ from typing import TypedDict
 import random
 from dataclasses import dataclass
 
+from .const import OMEMOTrust
+from .identitykey import IdentityKey
+
+
+@dataclass
+class IdentityInfo:
+    active: bool
+    address: str
+    device_id: int
+    label: str
+    last_seen: float | None
+    public_key: IdentityKey
+    trust: OMEMOTrust
+
 
 @dataclass
 class OMEMOConfig:

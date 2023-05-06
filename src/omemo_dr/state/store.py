@@ -8,6 +8,7 @@ from ..const import OMEMOTrust
 from ..identitykey import IdentityKey
 from ..identitykeypair import IdentityKeyPair
 from ..state.prekeyrecord import PreKeyRecord
+from ..structs import IdentityInfo
 from .sessionrecord import SessionRecord
 from .signedprekeyrecord import SignedPreKeyRecord
 
@@ -43,6 +44,10 @@ class Store:
     def set_identity_last_seen(
         self, recipient_id: str, identity_key: IdentityKey
     ) -> None:
+        pass
+
+    @abc.abstractmethod
+    def get_identity_infos(self, recipient_ids: str | list[str]) -> list[IdentityInfo]:
         pass
 
     # Pre Keys
