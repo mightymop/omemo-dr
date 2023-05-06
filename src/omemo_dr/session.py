@@ -105,6 +105,11 @@ class OMEMOSession(Observable):
     def storage(self) -> Any:
         return self._storage
 
+    def get_our_identity(self) -> tuple[int, IdentityKey]:
+        our_device_id = self._storage.get_our_device_id()
+        identity_key = self._storage.get_identity_key_pair().get_public_key()
+        return our_device_id, identity_key
+
     def get_our_fingerprint(self, *, formatted: bool = False) -> str:
         identity_key = self._storage.get_identity_key_pair().get_public_key()
         return identity_key.get_fingerprint(formatted=formatted)
