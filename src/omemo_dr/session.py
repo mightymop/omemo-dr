@@ -33,24 +33,24 @@ log = logging.getLogger(__name__)
 
 
 class OMEMOSession(Observable):
-    def __init__(self, own_address: str, storage: Store, config: OMEMOConfig) -> None:
+    def __init__(self, our_address: str, storage: Store, config: OMEMOConfig) -> None:
         Observable.__init__(self, log)
         self._device_store: dict[str, set[int]] = defaultdict(set)
         self._group_member_store: dict[str, set[str]] = defaultdict(set)
         self._session_ciphers: dict[str, dict[int, SessionCipher]] = defaultdict(dict)
 
-        self._own_address = own_address
+        self._our_address = our_address
         self._storage = storage
         self._config = config
 
         if self._storage.needs_init():
             logging.info("Generating OMEMO keys")
-            self._own_device_id = self._generate_keys()
+            self._our_device_id = self._generate_keys()
         else:
-            self._own_device_id = self._storage.get_our_device_id()
+            self._our_device_id = self._storage.get_our_device_id()
 
-        self.add_device(self._own_address, self._own_device_id)
-        logging.info("Our device id: %s", self._own_device_id)
+        self.add_device(self._our_address, self._our_device_id)
+        logging.info("Our device id: %s", self._our_device_id)
 
         logging.info("%s PreKeys available", self._storage.get_pre_key_count())
 
@@ -60,8 +60,8 @@ class OMEMOSession(Observable):
 
     def _generate_keys(self) -> int:
         identity_key_pair = KeyHelper.generate_identity_key_pair()
-        own_device_id = KeyHelper.get_random_sequence(2147483647)
-        self._storage.store_own_identity(own_device_id, identity_key_pair)
+        our_device_id = KeyHelper.get_random_sequence(2147483647)
+        self._storage.set_our_identity(our_device_id, identity_key_pair)
 
         signed_pre_key = KeyHelper.generate_signed_pre_key(
             identity_key_pair, KeyHelper.get_random_sequence(65536)
@@ -70,7 +70,7 @@ class OMEMOSession(Observable):
 
         self._generate_pre_keys(self._config.default_prekey_amount)
 
-        return own_device_id
+        return our_device_id
 
     def _generate_pre_keys(self, count: int) -> None:
         prekey_id = self._storage.get_current_pre_key_id() or 0
@@ -88,7 +88,7 @@ class OMEMOSession(Observable):
         ik = IdentityKey(CurvePublicKey(bundle.ik[1:]))
 
         prekey_bundle = PreKeyBundle(
-            self._own_device_id,
+            self._our_device_id,
             device_id,
             prekey["id"],
             otpk,
@@ -105,7 +105,7 @@ class OMEMOSession(Observable):
     def storage(self) -> Any:
         return self._storage
 
-    def get_own_fingerprint(self, *, formatted: bool = False) -> str:
+    def get_our_fingerprint(self, *, formatted: bool = False) -> str:
         identity_key = self._storage.get_identity_key_pair().get_public_key()
         return identity_key.get_fingerprint(formatted=formatted)
 
@@ -136,12 +136,12 @@ class OMEMOSession(Observable):
     def decrypt_message(
         self, omemo_message: OMEMOMessage, address: str
     ) -> tuple[str, str, OMEMOTrust]:
-        if omemo_message.sid == self.get_own_device():
+        if omemo_message.sid == self.get_our_device():
             logging.info("Received previously sent message by us")
             raise exceptions.SelfMessage
 
         try:
-            encrypted_key, prekey = omemo_message.keys[self.get_own_device()]
+            encrypted_key, prekey = omemo_message.keys[self.get_our_device()]
         except KeyError:
             logging.info("Received message not for our device")
             raise exceptions.MessageNotForDevice
@@ -218,8 +218,8 @@ class OMEMOSession(Observable):
                 continue
 
         recipients = set(whisper_messages.keys())
-        if address != self._own_address:
-            recipients -= {self._own_address}
+        if address != self._our_address:
+            recipients -= {self._our_address}
         if not recipients:
             logging.error("Encrypted keys empty")
             return
@@ -230,7 +230,7 @@ class OMEMOSession(Observable):
 
         logging.debug("Finished encrypting message")
         return OMEMOMessage(
-            sid=self.get_own_device(),
+            sid=self.get_our_device(),
             keys=encrypted_keys,
             iv=result.iv,
             payload=result.payload,
@@ -255,7 +255,7 @@ class OMEMOSession(Observable):
 
         logging.debug("Finished Key Transport message")
         return OMEMOMessage(
-            sid=self.get_own_device(),
+            sid=self.get_our_device(),
             keys=whisper_messages[address],
             iv=get_new_iv(),
             payload=None,
@@ -382,7 +382,7 @@ class OMEMOSession(Observable):
 
     def update_devicelist(self, address: str, devicelist: list[int]) -> None:
         for device in list(devicelist):
-            if device == self.get_own_device():
+            if device == self.get_our_device():
                 continue
             count = self._storage.get_unacknowledged_count(address, device)
             if count > self._config.unacknowledged_count:
@@ -414,7 +414,7 @@ class OMEMOSession(Observable):
     ) -> set[str]:
         members = set(self._group_member_store[group_address])
         if without_self:
-            members.discard(self._own_address)
+            members.discard(self._our_address)
         return members
 
     def add_device(self, address: str, device: int) -> None:
@@ -427,7 +427,7 @@ class OMEMOSession(Observable):
     def get_devices(self, address: str, without_self: bool = False) -> set[int]:
         devices = set(self._device_store[address])
         if without_self:
-            devices.discard(self.get_own_device())
+            devices.discard(self.get_our_device())
         return devices
 
     def get_devices_for_enc(
@@ -443,7 +443,7 @@ class OMEMOSession(Observable):
         if not devices_for_encryption:
             raise exceptions.NoDevicesFound
 
-        devices_for_encryption += self._get_own_devices_for_encryption()
+        devices_for_encryption += self._get_our_devices_for_encryption()
         return set(devices_for_encryption)
 
     def _get_devices_for_group_encryption(self, address: str) -> list[tuple[str, int]]:
@@ -452,12 +452,12 @@ class OMEMOSession(Observable):
             devices_for_encryption += self._get_devices_for_encryption(address_)
         return devices_for_encryption
 
-    def _get_own_devices_for_encryption(self) -> list[tuple[str, int]]:
+    def _get_our_devices_for_encryption(self) -> list[tuple[str, int]]:
         devices_for_encryption: list[tuple[str, int]] = []
-        own_devices = self.get_devices(self._own_address, without_self=True)
-        for device in own_devices:
-            if self._storage.is_trusted(self._own_address, device):
-                devices_for_encryption.append((self._own_address, device))
+        our_devices = self.get_devices(self._our_address, without_self=True)
+        for device in our_devices:
+            if self._storage.is_trusted(self._our_address, device):
+                devices_for_encryption.append((self._our_address, device))
         return devices_for_encryption
 
     def _get_devices_for_encryption(self, address: str) -> list[tuple[str, int]]:
@@ -469,11 +469,11 @@ class OMEMOSession(Observable):
                 devices_for_encryption.append((address, device))
         return devices_for_encryption
 
-    def get_own_device(self) -> int:
-        return self._own_device_id
+    def get_our_device(self) -> int:
+        return self._our_device_id
 
-    def is_own_device_published(self) -> bool:
-        return self.get_own_device() in self.get_devices(self._own_address)
+    def is_our_device_published(self) -> bool:
+        return self.get_our_device() in self.get_devices(self._our_address)
 
     def destroy(self) -> None:
         self._unregister_signals()

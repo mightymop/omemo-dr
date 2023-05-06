@@ -16,10 +16,10 @@ from .signedprekeyrecord import SignedPreKeyRecord
 class Store:
     __metaclass__ = abc.ABCMeta
 
-    # Identity
+    # Secret
 
     @abc.abstractmethod
-    def store_own_identity(
+    def set_our_identity(
         self, device_id: int, identity_key_pair: IdentityKeyPair
     ) -> None:
         pass
@@ -31,6 +31,8 @@ class Store:
     @abc.abstractmethod
     def get_our_device_id(self) -> int:
         pass
+
+    # Identity
 
     @abc.abstractmethod
     def save_identity(self, recipient_id: str, identity_key: IdentityKey) -> None:
