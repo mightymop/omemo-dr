@@ -13,28 +13,28 @@ class ChainKey:
     CHAIN_KEY_SEED = bytearray([0x02])
 
     def __init__(self, kdf: HKDF, key: bytes, index: int) -> None:
-        self.kdf = kdf
-        self.key = key
-        self.index = index
+        self._kdf = kdf
+        self._key = key
+        self._index = index
 
     def get_key(self) -> bytes:
-        return self.key
+        return self._key
 
     def get_index(self) -> int:
-        return self.index
+        return self._index
 
     def get_next_chain_key(self) -> ChainKey:
         nextKey = self.get_base_material(self.__class__.CHAIN_KEY_SEED)
-        return ChainKey(self.kdf, nextKey, self.index + 1)
+        return ChainKey(self._kdf, nextKey, self._index + 1)
 
     def get_message_keys(self) -> MessageKeys:
-        if self.kdf.session_version <= 3:
+        if self._kdf.get_session_version() <= 3:
             domain_separator = "WhisperMessageKeys"
         else:
             domain_separator = "OMEMO Message Key Material"
 
         input_key_material = self.get_base_material(self.__class__.MESSAGE_KEY_SEED)
-        key_material_bytes = self.kdf.derive_secrets(
+        key_material_bytes = self._kdf.derive_secrets(
             input_key_material,
             bytearray(domain_separator.encode()),
             DerivedMessageSecrets.SIZE,
@@ -44,10 +44,10 @@ class ChainKey:
             key_material.get_cipher_key(),
             key_material.get_mac_key(),
             key_material.get_iv(),
-            self.index,
+            self._index,
         )
 
     def get_base_material(self, seedBytes: bytes) -> bytes:
-        mac = hmac.new(bytes(self.key), digestmod=hashlib.sha256)
+        mac = hmac.new(bytes(self._key), digestmod=hashlib.sha256)
         mac.update(bytes(seedBytes))
         return mac.digest()

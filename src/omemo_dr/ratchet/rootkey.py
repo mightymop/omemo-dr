@@ -10,18 +10,18 @@ from .chainkey import ChainKey
 
 class RootKey:
     def __init__(self, kdf: HKDF, key: bytes) -> None:
-        self.kdf = kdf
-        self.key = key
+        self._kdf = kdf
+        self._key = key
 
     def get_key_bytes(self) -> bytes:
-        return self.key
+        return self._key
 
     def create_chain(
         self,
         ec_public_key_their_ratchet_key: CurvePublicKey,
         ec_key_pair_our_ratchet_key: ECKeyPair,
     ) -> tuple[RootKey, ChainKey]:
-        if self.kdf.session_version <= 3:
+        if self._kdf.get_session_version() <= 3:
             domain_separator = "WhisperRatchet"
         else:
             domain_separator = "OMEMO Root Chain"
@@ -31,14 +31,14 @@ class RootKey:
             ec_key_pair_our_ratchet_key.get_private_key(),
         )
 
-        derived_secret_bytes = self.kdf.derive_secrets(
+        derived_secret_bytes = self._kdf.derive_secrets(
             shared_secret,
             domain_separator.encode(),
             DerivedRootSecrets.SIZE,
-            salt=self.key,
+            salt=self._key,
         )
 
         derived_secrets = DerivedRootSecrets(derived_secret_bytes)
-        new_root_key = RootKey(self.kdf, derived_secrets.get_root_key())
-        new_chain_key = ChainKey(self.kdf, derived_secrets.get_chain_key(), 0)
+        new_root_key = RootKey(self._kdf, derived_secrets.get_root_key())
+        new_chain_key = ChainKey(self._kdf, derived_secrets.get_chain_key(), 0)
         return (new_root_key, new_chain_key)

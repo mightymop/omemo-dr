@@ -29,9 +29,9 @@ logger = logging.getLogger(__name__)
 class SessionCipher:
     def __init__(self, store: Store, recipient_id: str, device_id: int) -> None:
         self._store = store
-        self.recipient_id = recipient_id
-        self.device_id = device_id
-        self.session_builder = SessionBuilder(
+        self._recipient_id = recipient_id
+        self._device_id = device_id
+        self._session_builder = SessionBuilder(
             store,
             recipient_id,
             device_id,
@@ -45,7 +45,7 @@ class SessionCipher:
 
         padded_message = bytearray(padded_message)
 
-        session_record = self._store.load_session(self.recipient_id, self.device_id)
+        session_record = self._store.load_session(self._recipient_id, self._device_id)
         session_state = session_record.get_session_state()
         chain_key = session_state.get_sender_chain_key()
         message_keys = chain_key.get_message_keys()
@@ -83,31 +83,31 @@ class SessionCipher:
             )
 
         session_state.set_sender_chain_key(chain_key.get_next_chain_key())
-        self._store.store_session(self.recipient_id, self.device_id, session_record)
+        self._store.store_session(self._recipient_id, self._device_id, session_record)
 
         return ciphertext_message
 
     def decrypt_msg(self, ciphertext: WhisperMessage) -> bytes:
-        if not self._store.contains_session(self.recipient_id, self.device_id):
+        if not self._store.contains_session(self._recipient_id, self._device_id):
             raise NoSessionException(
-                "No session for: %s, %s" % (self.recipient_id, self.device_id)
+                "No session for: %s, %s" % (self._recipient_id, self._device_id)
             )
 
-        session_record = self._store.load_session(self.recipient_id, self.device_id)
+        session_record = self._store.load_session(self._recipient_id, self._device_id)
         plaintext = self.decrypt_with_session_record(session_record, ciphertext)
 
-        self._store.store_session(self.recipient_id, self.device_id, session_record)
+        self._store.store_session(self._recipient_id, self._device_id, session_record)
 
         return plaintext
 
     def decrypt_pkmsg(self, ciphertext: PreKeyWhisperMessage) -> bytes:
-        session_record = self._store.load_session(self.recipient_id, self.device_id)
-        unsigned_pre_key_id = self.session_builder.process(session_record, ciphertext)
+        session_record = self._store.load_session(self._recipient_id, self._device_id)
+        unsigned_pre_key_id = self._session_builder.process(session_record, ciphertext)
         plaintext = self.decrypt_with_session_record(
             session_record, ciphertext.get_whisper_message()
         )
 
-        self._store.store_session(self.recipient_id, self.device_id, session_record)
+        self._store.store_session(self._recipient_id, self._device_id, session_record)
 
         if unsigned_pre_key_id is not None:
             self._store.remove_pre_key(unsigned_pre_key_id)
@@ -246,9 +246,9 @@ class SessionCipher:
 
 class AESCipher:
     def __init__(self, key: bytes, iv: bytes) -> None:
-        self.key = key
-        self.iv = iv
-        self.cipher = Cipher(
+        self._key = key
+        self._iv = iv
+        self._cipher = Cipher(
             algorithms.AES(key), modes.CBC(iv), backend=default_backend()
         )
 
@@ -270,12 +270,12 @@ class AESCipher:
 
     def encrypt(self, raw: bytes) -> bytes:
         raw_padded = self.pad(raw)
-        encryptor = self.cipher.encryptor()
+        encryptor = self._cipher.encryptor()
         try:
             return encryptor.update(raw_padded) + encryptor.finalize()
         except ValueError:
             raise
 
     def decrypt(self, enc: bytes) -> bytes:
-        decryptor = self.cipher.decryptor()
+        decryptor = self._cipher.decryptor()
         return self.unpad(decryptor.update(enc) + decryptor.finalize())

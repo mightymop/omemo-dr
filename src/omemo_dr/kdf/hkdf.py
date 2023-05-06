@@ -14,7 +14,10 @@ class HKDF:
         if session_version not in (2, 3, 4):
             raise AssertionError("Unknown version: %s " % session_version)
 
-        self.session_version = session_version
+        self._session_version = session_version
+
+    def get_session_version(self) -> int:
+        return self._session_version
 
     def derive_secrets(
         self,
@@ -57,6 +60,6 @@ class HKDF:
         return bytes(results)
 
     def _get_iteration_start_offset(self) -> int:
-        if self.session_version == 2:
+        if self._session_version == 2:
             return 0
         return 1

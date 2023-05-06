@@ -24,63 +24,65 @@ class SessionState:
         self, session: Optional[Union[SessionState, SessionStructureProto]] = None
     ) -> None:
         if session is None:
-            self.session_structure = cast(
+            self._session_structure = cast(
                 SessionStructureProto, storageprotos.SessionStructure()
             )
 
         elif isinstance(session, SessionState):
-            self.session_structure = cast(
+            self._session_structure = cast(
                 SessionStructureProto, storageprotos.SessionStructure()
             )
-            self.session_structure.CopyFrom(session.get_structure())
+            self._session_structure.CopyFrom(session.get_structure())
 
         else:
-            self.session_structure = session
+            self._session_structure = session
 
     def get_structure(self) -> SessionStructureProto:
-        return self.session_structure
+        return self._session_structure
 
     def get_alice_base_key(self) -> bytes:
-        return self.session_structure.aliceBaseKey
+        return self._session_structure.aliceBaseKey
 
     def set_alice_base_key(self, alice_base_key: bytes) -> None:
-        self.session_structure.aliceBaseKey = alice_base_key
+        self._session_structure.aliceBaseKey = alice_base_key
 
     def set_session_version(self, version: int) -> None:
-        self.session_structure.sessionVersion = version
+        self._session_structure.sessionVersion = version
 
     def get_session_version(self) -> int:
-        session_version = self.session_structure.sessionVersion
+        session_version = self._session_structure.sessionVersion
         return 2 if session_version == 0 else session_version
 
     def set_remote_identity_key(self, identity_key: IdentityKey) -> None:
-        self.session_structure.remoteIdentityPublic = identity_key.serialize()
+        self._session_structure.remoteIdentityPublic = identity_key.serialize()
 
     def set_local_identity_key(self, identity_key: IdentityKey) -> None:
-        self.session_structure.localIdentityPublic = identity_key.serialize()
+        self._session_structure.localIdentityPublic = identity_key.serialize()
 
     def get_remote_identity_key(self) -> IdentityKey:
-        assert self.session_structure.remoteIdentityPublic is not None
-        return IdentityKey(self.session_structure.remoteIdentityPublic, 0)
+        assert self._session_structure.remoteIdentityPublic is not None
+        return IdentityKey(self._session_structure.remoteIdentityPublic, 0)
 
     def get_local_identity_key(self) -> IdentityKey:
-        return IdentityKey(self.session_structure.localIdentityPublic, 0)
+        return IdentityKey(self._session_structure.localIdentityPublic, 0)
 
     def get_previous_counter(self) -> int:
-        return self.session_structure.previousCounter
+        return self._session_structure.previousCounter
 
     def set_previous_counter(self, previous_counter: int) -> None:
-        self.session_structure.previousCounter = previous_counter
+        self._session_structure.previousCounter = previous_counter
 
     def get_root_key(self) -> RootKey:
-        return RootKey(HKDF(self.get_session_version()), self.session_structure.rootKey)
+        return RootKey(
+            HKDF(self.get_session_version()), self._session_structure.rootKey
+        )
 
     def set_root_key(self, root_key: RootKey) -> None:
-        self.session_structure.rootKey = root_key.get_key_bytes()
+        self._session_structure.rootKey = root_key.get_key_bytes()
 
     def get_sender_ratchet_key(self) -> CurvePublicKey:
         key = Curve.decode_point(
-            bytearray(self.session_structure.senderChain.senderRatchetKey), 0
+            bytearray(self._session_structure.senderChain.senderRatchetKey), 0
         )
         assert isinstance(key, CurvePublicKey)
         return key
@@ -88,7 +90,7 @@ class SessionState:
     def get_sender_ratchet_key_pair(self) -> ECKeyPair:
         public_key = self.get_sender_ratchet_key()
         private_key = Curve.decode_private_point(
-            self.session_structure.senderChain.senderRatchetKeyPrivate
+            self._session_structure.senderChain.senderRatchetKeyPrivate
         )
 
         return ECKeyPair(public_key, private_key)
@@ -99,12 +101,12 @@ class SessionState:
         return self.get_receiver_chain(ec_publick_key_sender_ephemeral) is not None
 
     def has_sender_chain(self) -> bool:
-        return self.session_structure.HasField("senderChain")
+        return self._session_structure.HasField("senderChain")
 
     def get_receiver_chain(
         self, ec_publick_key_sender_ephemeral: CurvePublicKey
     ) -> Optional[tuple[ChainStructureProto, int]]:
-        receiver_chains = self.session_structure.receiverChains
+        receiver_chains = self._session_structure.receiverChains
         index = 0
         for receiver_chain in receiver_chains:
             chain_sender_ratchet_key = Curve.decode_point(
@@ -144,27 +146,27 @@ class SessionState:
         chain.chainKey.key = chain_key.get_key()
         chain.chainKey.index = chain_key.get_index()
 
-        self.session_structure.receiverChains.extend([chain])
+        self._session_structure.receiverChains.extend([chain])
 
-        if len(self.session_structure.receiverChains) > 5:
-            del self.session_structure.receiverChains[0]
+        if len(self._session_structure.receiverChains) > 5:
+            del self._session_structure.receiverChains[0]
 
     def set_sender_chain(
         self, ec_key_pair_sender_ratchet_key_pair: ECKeyPair, chain_key: ChainKey
     ) -> None:
         sender_ratchet_key_pair = ec_key_pair_sender_ratchet_key_pair
 
-        self.session_structure.senderChain.senderRatchetKey = (
+        self._session_structure.senderChain.senderRatchetKey = (
             sender_ratchet_key_pair.get_public_key().serialize()
         )
-        self.session_structure.senderChain.senderRatchetKeyPrivate = (
+        self._session_structure.senderChain.senderRatchetKeyPrivate = (
             sender_ratchet_key_pair.get_private_key().serialize()
         )
-        self.session_structure.senderChain.chainKey.key = chain_key.key
-        self.session_structure.senderChain.chainKey.index = chain_key.index
+        self._session_structure.senderChain.chainKey.key = chain_key.get_key()
+        self._session_structure.senderChain.chainKey.index = chain_key.get_index()
 
     def get_sender_chain_key(self) -> ChainKey:
-        chain_key_structure = self.session_structure.senderChain.chainKey
+        chain_key_structure = self._session_structure.senderChain.chainKey
         return ChainKey(
             HKDF(self.get_session_version()),
             chain_key_structure.key,
@@ -174,8 +176,8 @@ class SessionState:
     def set_sender_chain_key(self, chain_key_next_chain_key: ChainKey) -> None:
         next_chain_key = chain_key_next_chain_key
 
-        self.session_structure.senderChain.chainKey.key = next_chain_key.get_key()
-        self.session_structure.senderChain.chainKey.index = next_chain_key.get_index()
+        self._session_structure.senderChain.chainKey.key = next_chain_key.get_key()
+        self._session_structure.senderChain.chainKey.index = next_chain_key.get_index()
 
     def has_message_keys(
         self, ec_publick_key_sender_ephemeral: CurvePublicKey, counter: int
@@ -218,7 +220,7 @@ class SessionState:
 
         assert result is not None
 
-        self.session_structure.receiverChains[chain_and_index[1]].CopyFrom(chain)
+        self._session_structure.receiverChains[chain_and_index[1]].CopyFrom(chain)
 
         return result
 
@@ -235,7 +237,7 @@ class SessionState:
         message_key_structure.index = message_keys.get_counter()
         message_key_structure.iv = message_keys.get_iv()
 
-        self.session_structure.receiverChains[chain_and_index[1]].CopyFrom(chain)
+        self._session_structure.receiverChains[chain_and_index[1]].CopyFrom(chain)
 
     def set_receiver_chain_key(
         self, ec_public_key_sender_ephemeral: CurvePublicKey, chain_key: ChainKey
@@ -247,7 +249,7 @@ class SessionState:
         chain.chainKey.key = chain_key.get_key()
         chain.chainKey.index = chain_key.get_index()
 
-        self.session_structure.receiverChains[chain_and_index[1]].CopyFrom(chain)
+        self._session_structure.receiverChains[chain_and_index[1]].CopyFrom(chain)
 
     def set_pending_key_exchange(
         self,
@@ -258,7 +260,7 @@ class SessionState:
     ) -> None:
         structure = cast(
             PendingKeyExchangeStructureProto,
-            self.session_structure.pending_key_exchange(),  # pyright: ignore
+            self._session_structure.pending_key_exchange(),  # pyright: ignore
         )
         structure.sequence = sequence
         structure.localBaseKey = our_base_key.get_public_key().serialize()
@@ -270,102 +272,103 @@ class SessionState:
             our_identity_key.get_private_key().serialize()
         )
 
-        self.session_structure.pendingKeyExchange.MergeFrom(structure)
+        self._session_structure.pendingKeyExchange.MergeFrom(structure)
 
     def get_pending_key_exchange_sequence(self) -> int:
-        return self.session_structure.pendingKeyExchange.sequence
+        return self._session_structure.pendingKeyExchange.sequence
 
     def get_pending_key_exchange_base_key(self) -> ECKeyPair:
         public_key = Curve.decode_point(
-            bytearray(self.session_structure.pendingKeyExchange.localBaseKey), 0
+            bytearray(self._session_structure.pendingKeyExchange.localBaseKey), 0
         )
         private_key = Curve.decode_private_point(
-            self.session_structure.pendingKeyExchange.localBaseKeyPrivate
+            self._session_structure.pendingKeyExchange.localBaseKeyPrivate
         )
         return ECKeyPair(public_key, private_key)
 
     def get_pending_key_exchange_ratchet_key(self) -> ECKeyPair:
         public_key = Curve.decode_point(
-            bytearray(self.session_structure.pendingKeyExchange.localRatchetKey), 0
+            bytearray(self._session_structure.pendingKeyExchange.localRatchetKey), 0
         )
         private_key = Curve.decode_private_point(
-            self.session_structure.pendingKeyExchange.localRatchetKeyPrivate
+            self._session_structure.pendingKeyExchange.localRatchetKeyPrivate
         )
         return ECKeyPair(public_key, private_key)
 
     def get_pending_key_exchange_identity_key(self) -> IdentityKeyPair:
         public_key = IdentityKey(
-            bytearray(self.session_structure.pendingKeyExchange.localIdentityKey), 0
+            bytearray(self._session_structure.pendingKeyExchange.localIdentityKey), 0
         )
 
         private_key = Curve.decode_private_point(
-            self.session_structure.pendingKeyExchange.localIdentityKeyPrivate
+            self._session_structure.pendingKeyExchange.localIdentityKeyPrivate
         )
         return IdentityKeyPair.new(public_key, private_key)
 
     def has_pending_key_exchange(self) -> bool:
-        return self.session_structure.HasField("pendingKeyExchange")
+        return self._session_structure.HasField("pendingKeyExchange")
 
     def set_unacknowledged_pre_key_message(
         self, pre_key_id: int, signed_pre_key_id: int, base_key: CurvePublicKey
     ) -> None:
-        self.session_structure.pendingPreKey.signedPreKeyId = signed_pre_key_id
-        self.session_structure.pendingPreKey.baseKey = base_key.serialize()
-        self.session_structure.pendingPreKey.preKeyId = pre_key_id
+        self._session_structure.pendingPreKey.signedPreKeyId = signed_pre_key_id
+        self._session_structure.pendingPreKey.baseKey = base_key.serialize()
+        self._session_structure.pendingPreKey.preKeyId = pre_key_id
 
     def has_unacknowledged_pre_key_message(self) -> bool:
-        return self.session_structure.HasField("pendingPreKey")
+        return self._session_structure.HasField("pendingPreKey")
 
     def get_unacknowledged_pre_key_message_items(
         self,
     ) -> UnacknowledgedPreKeyMessageItems:
         pre_key_id = None
-        if self.session_structure.pendingPreKey.HasField("preKeyId"):
-            pre_key_id = self.session_structure.pendingPreKey.preKeyId
+        if self._session_structure.pendingPreKey.HasField("preKeyId"):
+            pre_key_id = self._session_structure.pendingPreKey.preKeyId
 
         assert pre_key_id is not None
-        return SessionState.UnacknowledgedPreKeyMessageItems(
+        return UnacknowledgedPreKeyMessageItems(
             pre_key_id,
-            self.session_structure.pendingPreKey.signedPreKeyId,
+            self._session_structure.pendingPreKey.signedPreKeyId,
             Curve.decode_point(
-                bytearray(self.session_structure.pendingPreKey.baseKey), 0
+                bytearray(self._session_structure.pendingPreKey.baseKey), 0
             ),
         )
 
     def clear_unacknowledged_pre_key_message(self) -> None:
-        self.session_structure.ClearField("pendingPreKey")
+        self._session_structure.ClearField("pendingPreKey")
 
     def set_remote_device_id(self, device_id: int) -> None:
-        self.session_structure.remoteRegistrationId = device_id
+        self._session_structure.remoteRegistrationId = device_id
 
     def get_remote_device_id(self) -> int:
-        return self.session_structure.remoteRegistrationId
+        return self._session_structure.remoteRegistrationId
 
     def set_our_device_id(self, device_id: int) -> None:
-        self.session_structure.localRegistrationId = device_id
+        self._session_structure.localRegistrationId = device_id
 
     def get_our_device_id(self) -> int:
-        return self.session_structure.localRegistrationId
+        return self._session_structure.localRegistrationId
 
     def serialize(self) -> bytes:
-        return self.session_structure.SerializeToString()
+        return self._session_structure.SerializeToString()
 
-    class UnacknowledgedPreKeyMessageItems:
-        def __init__(
-            self, pre_key_id: int, signed_pre_key_id: int, base_key: ECPublicKey
-        ) -> None:
-            self.pre_key_id = pre_key_id
-            self.signed_pre_key_id = signed_pre_key_id
-            self.base_key = base_key
 
-        def get_pre_key_id(self) -> int:
-            return self.pre_key_id
+class UnacknowledgedPreKeyMessageItems:
+    def __init__(
+        self, pre_key_id: int, signed_pre_key_id: int, base_key: ECPublicKey
+    ) -> None:
+        self._pre_key_id = pre_key_id
+        self._signed_pre_key_id = signed_pre_key_id
+        self._base_key = base_key
 
-        def get_signed_pre_key_id(self) -> int:
-            return self.signed_pre_key_id
+    def get_pre_key_id(self) -> int:
+        return self._pre_key_id
 
-        def get_base_key(self) -> ECPublicKey:
-            return self.base_key
+    def get_signed_pre_key_id(self) -> int:
+        return self._signed_pre_key_id
+
+    def get_base_key(self) -> ECPublicKey:
+        return self._base_key
 
 
 class MessageKeyStructureProto(google.protobuf.message.Message):

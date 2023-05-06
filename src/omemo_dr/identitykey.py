@@ -17,16 +17,18 @@ class IdentityKey:
         offset: Optional[int] = None,
     ) -> None:
         if isinstance(ec_pub_key_or_bytes, ECPublicKey):
-            self.public_key = ec_pub_key_or_bytes
+            self._public_key = ec_pub_key_or_bytes
         else:
             assert offset is not None
-            self.public_key = Curve.decode_point(bytearray(ec_pub_key_or_bytes), offset)
+            self._public_key = Curve.decode_point(
+                bytearray(ec_pub_key_or_bytes), offset
+            )
 
     def get_public_key(self) -> ECPublicKey:
-        return self.public_key
+        return self._public_key
 
     def serialize(self) -> bytes:
-        return self.public_key.serialize()
+        return self._public_key.serialize()
 
     def get_fingerprint(self, formatted: bool = False) -> str:
         public_key = self.serialize()
@@ -43,7 +45,7 @@ class IdentityKey:
 
     def __eq__(self, other: object) -> bool:
         assert isinstance(other, IdentityKey)
-        return self.public_key == other.get_public_key()
+        return self._public_key == other.get_public_key()
 
     def __hash__(self) -> int:
-        return hash(self.public_key.serialize())
+        return hash(self._public_key.serialize())
