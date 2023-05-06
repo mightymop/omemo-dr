@@ -7,11 +7,11 @@ from ..kdf.derivedmessagesecrets import DerivedMessageSecrets
 from ..kdf.hkdf import HKDF
 from ..kdf.messagekeys import MessageKeys
 
+MESSAGE_KEY_SEED = bytearray([0x01])
+CHAIN_KEY_SEED = bytearray([0x02])
+
 
 class ChainKey:
-    MESSAGE_KEY_SEED = bytearray([0x01])
-    CHAIN_KEY_SEED = bytearray([0x02])
-
     def __init__(self, kdf: HKDF, key: bytes, index: int) -> None:
         self._kdf = kdf
         self._key = key
@@ -24,7 +24,7 @@ class ChainKey:
         return self._index
 
     def get_next_chain_key(self) -> ChainKey:
-        nextKey = self.get_base_material(self.__class__.CHAIN_KEY_SEED)
+        nextKey = self.get_base_material(CHAIN_KEY_SEED)
         return ChainKey(self._kdf, nextKey, self._index + 1)
 
     def get_message_keys(self) -> MessageKeys:
@@ -33,7 +33,7 @@ class ChainKey:
         else:
             domain_separator = "OMEMO Message Key Material"
 
-        input_key_material = self.get_base_material(self.__class__.MESSAGE_KEY_SEED)
+        input_key_material = self.get_base_material(MESSAGE_KEY_SEED)
         key_material_bytes = self._kdf.derive_secrets(
             input_key_material,
             bytearray(domain_separator.encode()),

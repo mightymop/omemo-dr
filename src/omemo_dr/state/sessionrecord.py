@@ -9,10 +9,10 @@ from . import storageprotos_pb2 as storageprotos
 from .sessionstate import SessionState
 from .sessionstate import SessionStructureProto
 
+ARCHIVED_STATES_MAX_LENGTH = 40
+
 
 class SessionRecord:
-    ARCHIVED_STATES_MAX_LENGTH = 40
-
     def __init__(
         self,
         session_state: Optional[SessionState] = None,
@@ -66,7 +66,7 @@ class SessionRecord:
     def promote_state(self, promoted_state: SessionState) -> None:
         self._previous_states.insert(0, self._session_state)
         self._session_state = promoted_state
-        if len(self._previous_states) > self.__class__.ARCHIVED_STATES_MAX_LENGTH:
+        if len(self._previous_states) > ARCHIVED_STATES_MAX_LENGTH:
             self._previous_states.pop()
 
     def set_state(self, session_state: SessionState) -> None:
