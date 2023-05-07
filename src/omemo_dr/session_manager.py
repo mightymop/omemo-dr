@@ -32,7 +32,7 @@ from .util.keyhelper import KeyHelper
 log = logging.getLogger(__name__)
 
 
-class OMEMOSession(Observable):
+class OMEMOSessionManager(Observable):
     def __init__(self, our_address: str, storage: Store, config: OMEMOConfig) -> None:
         Observable.__init__(self, log)
         self._device_store: dict[str, set[int]] = defaultdict(set)
