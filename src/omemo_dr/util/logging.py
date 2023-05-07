@@ -4,7 +4,7 @@ import logging
 from collections.abc import MutableMapping
 
 
-class SessionContextAdapter(logging.LoggerAdapter[logging.Logger]):
+class SessionContextAdapter(logging.LoggerAdapter):  # pyright: ignore
     def process(
         self, msg: str, kwargs: MutableMapping[str, Any]
     ) -> tuple[str, MutableMapping[str, Any]]:
