@@ -112,10 +112,6 @@ class OMEMOSessionManager(Observable):
 
         self._storage.delete_session(address, device_id)
 
-    @property
-    def storage(self) -> Any:
-        return self._storage
-
     def get_our_identity(self) -> tuple[int, IdentityKey]:
         our_device_id = self._storage.get_our_device_id()
         identity_key = self._storage.get_identity_key_pair().get_public_key()
