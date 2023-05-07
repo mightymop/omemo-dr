@@ -60,5 +60,4 @@ class PreKeyBundle:
             return 4
 
         else:
-            breakpoint()
             raise AssertionError("Unknown session version")
