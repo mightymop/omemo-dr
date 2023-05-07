@@ -101,6 +101,17 @@ class OMEMOSessionManager(Observable):
         session.process_pre_key_bundle(prekey_bundle)
         self._get_session_cipher(address, device_id)
 
+    def delete_session(
+        self, address: str, device_id: int, *, delete_identity: bool
+    ) -> None:
+        if delete_identity:
+            record = self._storage.load_session(address, device_id)
+            identity_key = record.get_session_state().get_remote_identity_key()
+            self._storage.delete_identity(address, identity_key)
+            self.remove_device(address, device_id)
+
+        self._storage.delete_session(address, device_id)
+
     @property
     def storage(self) -> Any:
         return self._storage

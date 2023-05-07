@@ -39,6 +39,10 @@ class Store:
         pass
 
     @abc.abstractmethod
+    def delete_identity(self, recipient_id: str, identity_key: IdentityKey) -> None:
+        pass
+
+    @abc.abstractmethod
     def is_trusted_identity(self, recipient_id: str, identity_key: IdentityKey) -> bool:
         pass
 
