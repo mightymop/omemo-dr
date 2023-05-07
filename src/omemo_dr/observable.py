@@ -8,8 +8,8 @@ from collections.abc import Callable
 
 
 class Observable:
-    def __init__(self, log_: logging.Logger) -> None:
-        self._log = log_
+    def __init__(self) -> None:
+        self._log = logging.getLogger(__name__)
         self._callbacks: defaultdict[str, list[Callable[..., Any]]] = defaultdict(list)
 
     def register_signal(self, signal_name: str, func: Callable[..., Any]) -> None:

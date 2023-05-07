@@ -15,7 +15,7 @@ from .state.prekeybundle import PreKeyBundle
 from .state.sessionrecord import SessionRecord
 from .state.store import Store
 
-logger = logging.getLogger(__name__)
+log = logging.getLogger(__name__)
 
 
 class SessionBuilder:
@@ -55,7 +55,7 @@ class SessionBuilder:
         if session_record.has_session_state(
             message.get_message_version(), message.get_base_key().serialize()
         ):
-            logger.warn(
+            log.warn(
                 "We've already setupgetMessageVersion a "
                 "session for this V3 message, letting bundled "
                 "message fall through..."

@@ -2,8 +2,6 @@ from __future__ import annotations
 
 from typing import Union
 
-import logging
-
 from cryptography.hazmat.backends import default_backend
 from cryptography.hazmat.primitives.ciphers import algorithms
 from cryptography.hazmat.primitives.ciphers import Cipher
@@ -22,8 +20,6 @@ from .sessionbuilder import SessionBuilder
 from .state.sessionrecord import SessionRecord
 from .state.sessionstate import SessionState
 from .state.store import Store
-
-logger = logging.getLogger(__name__)
 
 
 class SessionCipher:
