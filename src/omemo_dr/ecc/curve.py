@@ -34,9 +34,7 @@ class Curve:
         return ECKeyPair(CurvePublicKey(public_key), DjbECPrivateKey(private_key))
 
     @staticmethod
-    def decode_point(
-        _bytes: bytearray, offset: int = 0
-    ) -> Union[CurvePublicKey, EdPublicKey]:
+    def decode_point(_bytes: bytearray) -> Union[CurvePublicKey, EdPublicKey]:
         key_type = _bytes[0]
         key_len = len(_bytes)
 

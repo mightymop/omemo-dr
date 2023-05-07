@@ -95,7 +95,7 @@ class WhisperMessage(CiphertextMessage):
 
         try:
             sender_ratchet_key = Curve.decode_point(
-                bytearray(whisper_message.ratchetKey), 0
+                bytearray(whisper_message.ratchetKey)
             )
             assert isinstance(sender_ratchet_key, CurvePublicKey)
         except InvalidKeyException as e:

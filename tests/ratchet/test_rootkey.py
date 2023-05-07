@@ -233,12 +233,12 @@ class RootKeyTest(unittest.TestCase):
             ]
         )
 
-        alice_public_key = Curve.decode_point(alice_public, 0)
+        alice_public_key = Curve.decode_point(alice_public)
         assert isinstance(alice_public_key, CurvePublicKey)
 
         alice_private_key = Curve.decode_private_point(alice_private)
         alice_key_pair = ECKeyPair(alice_public_key, alice_private_key)
-        bob_public_key = Curve.decode_point(bob_public, 0)
+        bob_public_key = Curve.decode_point(bob_public)
         assert isinstance(bob_public_key, CurvePublicKey)
 
         root_key = RootKey(HKDF(2), root_key_seed)

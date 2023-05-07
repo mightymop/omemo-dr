@@ -61,10 +61,10 @@ class SessionState:
 
     def get_remote_identity_key(self) -> IdentityKey:
         assert self._session_structure.remoteIdentityPublic is not None
-        return IdentityKey(self._session_structure.remoteIdentityPublic, 0)
+        return IdentityKey(self._session_structure.remoteIdentityPublic)
 
     def get_local_identity_key(self) -> IdentityKey:
-        return IdentityKey(self._session_structure.localIdentityPublic, 0)
+        return IdentityKey(self._session_structure.localIdentityPublic)
 
     def get_previous_counter(self) -> int:
         return self._session_structure.previousCounter
@@ -82,7 +82,7 @@ class SessionState:
 
     def get_sender_ratchet_key(self) -> CurvePublicKey:
         key = Curve.decode_point(
-            bytearray(self._session_structure.senderChain.senderRatchetKey), 0
+            bytearray(self._session_structure.senderChain.senderRatchetKey)
         )
         assert isinstance(key, CurvePublicKey)
         return key
@@ -110,7 +110,7 @@ class SessionState:
         index = 0
         for receiver_chain in receiver_chains:
             chain_sender_ratchet_key = Curve.decode_point(
-                bytearray(receiver_chain.senderRatchetKey), 0
+                bytearray(receiver_chain.senderRatchetKey)
             )
             if chain_sender_ratchet_key == ec_publick_key_sender_ephemeral:
                 return (receiver_chain, index)
@@ -279,7 +279,7 @@ class SessionState:
 
     def get_pending_key_exchange_base_key(self) -> ECKeyPair:
         public_key = Curve.decode_point(
-            bytearray(self._session_structure.pendingKeyExchange.localBaseKey), 0
+            bytearray(self._session_structure.pendingKeyExchange.localBaseKey)
         )
         private_key = Curve.decode_private_point(
             self._session_structure.pendingKeyExchange.localBaseKeyPrivate
@@ -288,7 +288,7 @@ class SessionState:
 
     def get_pending_key_exchange_ratchet_key(self) -> ECKeyPair:
         public_key = Curve.decode_point(
-            bytearray(self._session_structure.pendingKeyExchange.localRatchetKey), 0
+            bytearray(self._session_structure.pendingKeyExchange.localRatchetKey)
         )
         private_key = Curve.decode_private_point(
             self._session_structure.pendingKeyExchange.localRatchetKeyPrivate
@@ -297,7 +297,7 @@ class SessionState:
 
     def get_pending_key_exchange_identity_key(self) -> IdentityKeyPair:
         public_key = IdentityKey(
-            bytearray(self._session_structure.pendingKeyExchange.localIdentityKey), 0
+            bytearray(self._session_structure.pendingKeyExchange.localIdentityKey)
         )
 
         private_key = Curve.decode_private_point(
@@ -330,7 +330,7 @@ class SessionState:
             pre_key_id,
             self._session_structure.pendingPreKey.signedPreKeyId,
             Curve.decode_point(
-                bytearray(self._session_structure.pendingPreKey.baseKey), 0
+                bytearray(self._session_structure.pendingPreKey.baseKey)
             ),
         )
 

@@ -278,21 +278,21 @@ class RatchetingSessionTest(unittest.TestCase):
             ]
         )
 
-        bob_identity_key_public = IdentityKey(bob_identity_public, 0)
+        bob_identity_key_public = IdentityKey(bob_identity_public)
         bob_identity_key_private = Curve.decode_private_point(bob_identity_private)
         bob_identity_key = IdentityKeyPair.new(
             bob_identity_key_public, bob_identity_key_private
         )
-        bob_ephemeral_public_key = Curve.decode_point(bob_public, 0)
+        bob_ephemeral_public_key = Curve.decode_point(bob_public)
         bob_ephemeral_private_key = Curve.decode_private_point(bob_private)
         bob_ephemeral_key = ECKeyPair(
             bob_ephemeral_public_key, bob_ephemeral_private_key
         )
         bob_base_key = bob_ephemeral_key
 
-        alice_base_public_key = Curve.decode_point(alice_base_public, 0)
-        # alice_ephemeral_public_key = Curve.decode_point(alice_ephemeral_public, 0)
-        alice_identity_public_key = IdentityKey(alice_identity_public, 0)
+        alice_base_public_key = Curve.decode_point(alice_base_public)
+        # alice_ephemeral_public_key = Curve.decode_point(alice_ephemeral_public)
+        alice_identity_public_key = IdentityKey(alice_identity_public)
 
         parameters = BobParameters(
             bob_identity_key,

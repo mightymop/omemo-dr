@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from typing import Optional
 from typing import Union
 
 import binascii
@@ -14,15 +13,11 @@ class IdentityKey:
     def __init__(
         self,
         ec_pub_key_or_bytes: Union[ECPublicKey, bytes, bytearray],
-        offset: Optional[int] = None,
     ) -> None:
         if isinstance(ec_pub_key_or_bytes, ECPublicKey):
             self._public_key = ec_pub_key_or_bytes
         else:
-            assert offset is not None
-            self._public_key = Curve.decode_point(
-                bytearray(ec_pub_key_or_bytes), offset
-            )
+            self._public_key = Curve.decode_point(bytearray(ec_pub_key_or_bytes))
 
     def get_public_key(self) -> ECPublicKey:
         return self._public_key

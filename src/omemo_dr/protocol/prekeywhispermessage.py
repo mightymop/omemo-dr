@@ -99,10 +99,10 @@ class PreKeyWhisperMessage(CiphertextMessage):
             pre_key_id = pre_key_whisper_message.preKeyId
             signed_pre_key_id = pre_key_whisper_message.signedPreKeyId
 
-            base_key = Curve.decode_point(bytearray(pre_key_whisper_message.baseKey), 0)
+            base_key = Curve.decode_point(bytearray(pre_key_whisper_message.baseKey))
 
             identity_key = IdentityKey(
-                Curve.decode_point(bytearray(pre_key_whisper_message.identityKey), 0)
+                Curve.decode_point(bytearray(pre_key_whisper_message.identityKey))
             )
             message = WhisperMessage.from_bytes(pre_key_whisper_message.message)
         except (InvalidKeyException, DecodeError) as error:

@@ -40,7 +40,7 @@ class SignedPreKeyRecord:
         return self._structure.timestamp
 
     def get_key_pair(self) -> ECKeyPair:
-        public_key = Curve.decode_point(bytearray(self._structure.publicKey), 0)
+        public_key = Curve.decode_point(bytearray(self._structure.publicKey))
         private_key = Curve.decode_private_point(bytearray(self._structure.privateKey))
 
         return ECKeyPair(public_key, private_key)

@@ -193,12 +193,12 @@ class Curve25519Test(unittest.TestCase):
             ]
         )
 
-        alice_public_key = Curve.decode_point(alice_public, 0)
+        alice_public_key = Curve.decode_point(alice_public)
         assert isinstance(alice_public_key, CurvePublicKey)
 
         alice_private_key = Curve.decode_private_point(alice_private)
 
-        bob_public_key = Curve.decode_point(bob_public, 0)
+        bob_public_key = Curve.decode_point(bob_public)
         assert isinstance(bob_public_key, CurvePublicKey)
 
         bob_private_key = Curve.decode_private_point(bob_private)
@@ -376,10 +376,10 @@ class Curve25519Test(unittest.TestCase):
         )
 
         # alice_private_key = Curve.decode_private_point(alice_identity_private)
-        alice_public_key = Curve.decode_point(alice_identity_public, 0)
+        alice_public_key = Curve.decode_point(alice_identity_public)
         assert isinstance(alice_public_key, CurvePublicKey)
 
-        alice_ephemeral = Curve.decode_point(alice_ephemeral_public, 0)
+        alice_ephemeral = Curve.decode_point(alice_ephemeral_public)
         assert isinstance(alice_ephemeral, CurvePublicKey)
 
         res = Curve.verify_signature(

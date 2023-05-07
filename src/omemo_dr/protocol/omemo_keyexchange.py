@@ -83,10 +83,8 @@ class OMEMOKeyExchange(CiphertextMessage):
 
             pre_key_id = key_exchange.pk_id
             signed_pre_key_id = key_exchange.spk_id
-            ec_public_base_key = Curve.decode_point(bytearray(key_exchange.ek), 0)
-            identity_key = IdentityKey(
-                Curve.decode_point(bytearray(key_exchange.ik), 0)
-            )
+            ec_public_base_key = Curve.decode_point(bytearray(key_exchange.ek))
+            identity_key = IdentityKey(Curve.decode_point(bytearray(key_exchange.ik)))
             omemo_message = OMEMOMessage.from_bytes(key_exchange.message)
 
         except (InvalidKeyException, DecodeError) as error:
