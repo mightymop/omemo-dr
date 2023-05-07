@@ -112,7 +112,6 @@ class OMEMOSessionManager(Observable):
         )
 
         session.process_pre_key_bundle(prekey_bundle)
-        self._get_session_cipher(address, device_id)
 
     def delete_session(
         self, address: str, device_id: int, *, delete_identity: bool
@@ -205,8 +204,8 @@ class OMEMOSessionManager(Observable):
     def _get_whisper_message(
         self, address: str, device: int, key: bytes
     ) -> tuple[bytes, bool]:
-        cipher = self._get_session_cipher(address, device)
-        cipher_key = cipher.encrypt(key)
+        session_cipher = SessionCipher(self._storage, address, device)
+        cipher_key = session_cipher.encrypt(key)
         prekey = isinstance(cipher_key, PreKeyWhisperMessage)
         return cipher_key.serialize(), prekey
 
@@ -329,18 +328,6 @@ class OMEMOSessionManager(Observable):
             )
         return missing_devices
 
-    def _get_session_cipher(self, address: str, device_id: int) -> SessionCipher:
-        try:
-            return self._session_ciphers[address][device_id]
-        except KeyError:
-            cipher = SessionCipher(
-                self._storage,
-                address,
-                device_id,
-            )
-            self._session_ciphers[address][device_id] = cipher
-            return cipher
-
     def _process_pre_key_message(
         self, address: str, device: int, key: bytes
     ) -> tuple[bytes, str, OMEMOTrust]:
@@ -349,7 +336,7 @@ class OMEMOSessionManager(Observable):
         if not pre_key_message.get_pre_key_id():
             raise Exception("Received Pre Key Message without PreKey => %s" % address)
 
-        session_cipher = self._get_session_cipher(address, device)
+        session_cipher = SessionCipher(self._storage, address, device)
         key = session_cipher.decrypt_pkmsg(pre_key_message)
 
         identity_key = pre_key_message.get_identity_key()
@@ -368,7 +355,7 @@ class OMEMOSessionManager(Observable):
         self._log.info("Process message from %s", address)
         message = WhisperMessage.from_bytes(key)
 
-        session_cipher = self._get_session_cipher(address, device)
+        session_cipher = SessionCipher(self._storage, address, device)
         key = session_cipher.decrypt_msg(message)
 
         identity_key = self._get_identity_key_from_device(address, device)
