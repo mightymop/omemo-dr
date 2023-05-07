@@ -6,7 +6,6 @@ import os
 import time
 
 from ..ecc.curve import Curve
-from ..ecc.eckeypair import ECKeyPair
 from ..identitykey import IdentityKey
 from ..identitykeypair import IdentityKeyPair
 from ..state.prekeyrecord import PreKeyRecord
@@ -75,15 +74,3 @@ class KeyHelper:
         )
 
         return spk
-
-    @staticmethod
-    def generate_sender_signing_key() -> ECKeyPair:
-        return Curve.generate_key_pair()
-
-    @staticmethod
-    def generate_sender_key() -> bytes:
-        return os.urandom(32)
-
-    @staticmethod
-    def generate_sender_key_id() -> int:
-        return KeyHelper.get_random_sequence(2147483647)
