@@ -47,6 +47,12 @@ class Store:
         pass
 
     @abc.abstractmethod
+    def set_trust(
+        self, recipient_id: str, identity_key: IdentityKey, trust: OMEMOTrust
+    ) -> None:
+        pass
+
+    @abc.abstractmethod
     def set_identity_last_seen(
         self, recipient_id: str, identity_key: IdentityKey
     ) -> None:

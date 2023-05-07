@@ -277,6 +277,11 @@ class OMEMOSessionManager(Observable):
             payload=None,
         )
 
+    def set_trust(
+        self, address: str, identity_key: IdentityKey, trust: OMEMOTrust
+    ) -> None:
+        self._storage.set_trust(address, identity_key, trust)
+
     def has_trusted_keys(self, address: str) -> bool:
         inactive = self._storage.get_inactive_sessions_keys(address)
         trusted = self._storage.get_trusted_fingerprints(address)
