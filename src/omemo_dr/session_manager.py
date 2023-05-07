@@ -201,7 +201,7 @@ class OMEMOSessionManager(Observable):
         self, address: str, plaintext: str, *, groupchat: bool
     ) -> Optional[OMEMOMessage]:
         try:
-            devices_for_encryption = self.get_devices_for_enc(
+            devices_for_encryption = self._get_devices_for_enc(
                 address, groupchat=groupchat
             )
         except exceptions.NoDevicesFound:
@@ -459,7 +459,7 @@ class OMEMOSessionManager(Observable):
             devices.discard(self.get_our_device())
         return devices
 
-    def get_devices_for_enc(
+    def _get_devices_for_enc(
         self, address: str, *, groupchat: bool
     ) -> set[tuple[str, int]]:
         devices_for_encryption: list[tuple[str, int]] = []
