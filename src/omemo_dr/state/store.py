@@ -173,10 +173,6 @@ class Store:
         pass
 
     @abc.abstractmethod
-    def get_trusted_fingerprints(self, address: str) -> list[IdentityKey]:
-        pass
-
-    @abc.abstractmethod
     def get_unacknowledged_count(self, recipient_id: str, device_id: int) -> int:
         pass
 

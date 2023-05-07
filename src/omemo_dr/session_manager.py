@@ -282,17 +282,29 @@ class OMEMOSessionManager(Observable):
     ) -> None:
         self._storage.set_trust(address, identity_key, trust)
 
-    def has_trusted_keys(self, address: str) -> bool:
-        inactive = self._storage.get_inactive_sessions_keys(address)
-        trusted = self._storage.get_trusted_fingerprints(address)
-        return bool(set(trusted) - set(inactive))
-
-    def get_identity_infos(self, address: str) -> list[IdentityInfo]:
+    def get_identity_infos(
+        self,
+        address: str,
+        *,
+        only_active: bool = False,
+        trust: list[OMEMOTrust] | OMEMOTrust | None = None,
+    ) -> list[IdentityInfo]:
         if self._is_group_address(address):
             members = list(self.get_group_members(address))
             identity_infos = self._storage.get_identity_infos(members)
         else:
             identity_infos = self._storage.get_identity_infos(address)
+
+        if only_active:
+            identity_infos = list(filter(lambda info: info.active, identity_infos))
+
+        if trust is not None:
+            if not isinstance(trust, list):
+                trust = [trust]
+            identity_infos = list(
+                filter(lambda info: info.trust in trust, identity_infos)
+            )
+
         return identity_infos
 
     def get_devices_without_sessions(self, address: str) -> list[int]:
