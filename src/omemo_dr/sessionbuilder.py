@@ -55,7 +55,7 @@ class SessionBuilder:
         if session_record.has_session_state(
             message.get_message_version(), message.get_base_key().serialize()
         ):
-            log.warn(
+            log.warning(
                 "We've already setupgetMessageVersion a "
                 "session for this V3 message, letting bundled "
                 "message fall through..."
