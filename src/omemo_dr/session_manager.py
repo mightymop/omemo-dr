@@ -25,8 +25,10 @@ from .state.prekeybundle import PreKeyBundle
 from .state.store import Store
 from .structs import IdentityInfo
 from .structs import OMEMOBundle
+from .structs import OMEMOBundleProto
 from .structs import OMEMOConfig
 from .structs import OMEMOMessage
+from .structs import OMEMOMessageProto
 from .util.keyhelper import KeyHelper
 from .util.logging import SessionContextAdapter
 
@@ -87,7 +89,9 @@ class OMEMOSessionManager(Observable):
         for pre_key in pre_keys:
             self._storage.store_pre_key(pre_key.get_id(), pre_key)
 
-    def build_session(self, address: str, device_id: int, bundle: OMEMOBundle) -> None:
+    def build_session(
+        self, address: str, device_id: int, bundle: OMEMOBundleProto
+    ) -> None:
         session = SessionBuilder(self._storage, address, device_id)
 
         prekey = bundle.pick_prekey()
@@ -155,7 +159,7 @@ class OMEMOSessionManager(Observable):
         return OMEMOBundle(**bundle)
 
     def decrypt_message(
-        self, omemo_message: OMEMOMessage, address: str
+        self, omemo_message: OMEMOMessageProto, address: str
     ) -> tuple[str, str, OMEMOTrust]:
         if omemo_message.sid == self.get_our_device():
             self._log.info("Received previously sent message by us")

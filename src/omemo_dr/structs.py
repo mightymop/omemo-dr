@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from typing import Protocol
 from typing import TypedDict
 
 import random
@@ -34,8 +35,18 @@ class PreKey(TypedDict):
     id: int
 
 
+class OMEMOBundleProto(Protocol):
+    spk: PreKey
+    spk_signature: bytes
+    ik: bytes
+    otpks: list[PreKey]
+
+    def pick_prekey(self) -> PreKey:
+        ...
+
+
 @dataclass
-class OMEMOBundle:
+class OMEMOBundle(OMEMOBundleProto):
     spk: PreKey
     spk_signature: bytes
     ik: bytes
@@ -46,7 +57,15 @@ class OMEMOBundle:
 
 
 @dataclass
-class OMEMOMessage:
+class OMEMOMessageProto(Protocol):
+    sid: int
+    iv: bytes
+    keys: dict[int, tuple[bytes, bool]]
+    payload: bytes | None
+
+
+@dataclass
+class OMEMOMessage(OMEMOMessageProto):
     sid: int
     iv: bytes
     keys: dict[int, tuple[bytes, bool]]
