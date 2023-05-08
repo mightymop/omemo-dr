@@ -16,9 +16,6 @@ class DjbECPublicKey(ECPublicKey):
     def __init__(self, _bytes: bytes) -> None:
         self._public_key = _bytes
 
-    def get_type(self) -> int:
-        return DJB_TYPE
-
     def get_bytes(self) -> bytes:
         return self._public_key
 
@@ -66,9 +63,6 @@ class EdPublicKey(DjbECPublicKey):
 class DjbECPrivateKey(ECPrivateKey):
     def __init__(self, private_key: bytes) -> None:
         self._private_key = private_key
-
-    def get_type(self) -> int:
-        return DJB_TYPE
 
     def get_private_key(self) -> bytes:
         return self._private_key
