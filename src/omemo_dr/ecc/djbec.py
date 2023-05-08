@@ -9,9 +9,7 @@ from ..util.byteutil import ByteUtil
 from .ec import ECPrivateKey
 from .ec import ECPublicKey
 
-CURVE25519_KEY_LEN = 33
-ED25519_KEY_LEN = 32
-DJB_TYPE = 5
+DJB_TYPE = 0x05
 
 
 class DjbECPublicKey(ECPublicKey):
@@ -19,9 +17,7 @@ class DjbECPublicKey(ECPublicKey):
         self._public_key = _bytes
 
     def get_type(self) -> int:
-        from .curve import Curve
-
-        return Curve.DJB_TYPE
+        return DJB_TYPE
 
     def get_bytes(self) -> bytes:
         return self._public_key
@@ -52,9 +48,7 @@ class DjbECPublicKey(ECPublicKey):
 
 class CurvePublicKey(DjbECPublicKey):
     def serialize(self) -> bytes:
-        from .curve import Curve
-
-        combined = ByteUtil.combine([Curve.DJB_TYPE], self._public_key)
+        combined = ByteUtil.combine([DJB_TYPE], self._public_key)
         return bytes(combined)
 
     def to_ed(self) -> EdPublicKey:
@@ -74,9 +68,7 @@ class DjbECPrivateKey(ECPrivateKey):
         self._private_key = private_key
 
     def get_type(self) -> int:
-        from .curve import Curve
-
-        return Curve.DJB_TYPE
+        return DJB_TYPE
 
     def get_private_key(self) -> bytes:
         return self._private_key

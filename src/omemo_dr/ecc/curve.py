@@ -11,13 +11,11 @@ from .djbec import DjbECPrivateKey
 from .djbec import EdPublicKey
 from .eckeypair import ECKeyPair
 
-CURVE25519_KEY_LEN = 33
-ED25519_KEY_LEN = 32
+LEGACY_ENCODED_KEY_LENGTH = 33
+ENCODED_KEY_LENGTH = 32
 
 
 class Curve:
-    DJB_TYPE = 5
-
     @staticmethod
     def _generate_private_key() -> bytes:
         rand = os.urandom(32)
@@ -35,19 +33,16 @@ class Curve:
 
     @staticmethod
     def decode_point(_bytes: bytearray) -> Union[CurvePublicKey, EdPublicKey]:
-        key_type = _bytes[0]
         key_len = len(_bytes)
 
-        if key_len == CURVE25519_KEY_LEN and key_type == Curve.DJB_TYPE:
+        if key_len == LEGACY_ENCODED_KEY_LENGTH and _bytes[0] == 0x05:
             return CurvePublicKey(bytes(_bytes[1:]))
 
-        elif key_len == ED25519_KEY_LEN:
+        elif key_len == ENCODED_KEY_LENGTH:
             return EdPublicKey(_bytes)
 
         else:
-            raise InvalidKeyException(
-                "Unknown key type or length: %s - %s" % (key_type, key_len)
-            )
+            raise InvalidKeyException("Unknown key type or length: %s - %s" % _bytes)
 
     @staticmethod
     def decode_private_point(_bytes: bytes) -> DjbECPrivateKey:
