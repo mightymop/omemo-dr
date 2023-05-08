@@ -32,21 +32,21 @@ class Curve:
         return ECKeyPair(CurvePublicKey(public_key), DjbECPrivateKey(private_key))
 
     @staticmethod
-    def decode_point(_bytes: bytearray) -> Union[CurvePublicKey, EdPublicKey]:
-        key_len = len(_bytes)
+    def decode_point(bytes_: bytearray) -> CurvePublicKey:
+        key_len = len(bytes_)
 
-        if key_len == LEGACY_ENCODED_KEY_LENGTH and _bytes[0] == 0x05:
-            return CurvePublicKey(bytes(_bytes[1:]))
+        if key_len == LEGACY_ENCODED_KEY_LENGTH and bytes_[0] == 0x05:
+            return CurvePublicKey.from_bytes(bytes_)
 
         elif key_len == ENCODED_KEY_LENGTH:
-            return EdPublicKey(_bytes)
+            return EdPublicKey.from_bytes(bytes_).to_curve()
 
         else:
-            raise InvalidKeyException("Unknown key type or length: %s - %s" % _bytes)
+            raise InvalidKeyException("Unknown key type or length: %s" % bytes_)
 
     @staticmethod
     def decode_private_point(_bytes: bytes) -> DjbECPrivateKey:
-        return DjbECPrivateKey(bytes(_bytes))
+        return DjbECPrivateKey(_bytes)
 
     @staticmethod
     def calculate_agreement(

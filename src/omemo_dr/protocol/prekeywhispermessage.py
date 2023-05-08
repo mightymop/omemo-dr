@@ -6,7 +6,7 @@ import google.protobuf.message
 from google.protobuf.message import DecodeError
 
 from ..ecc.curve import Curve
-from ..ecc.ec import ECPublicKey
+from ..ecc.djbec import CurvePublicKey
 from ..exceptions import InvalidKeyException
 from ..exceptions import InvalidMessageException
 from ..exceptions import InvalidVersionException
@@ -25,7 +25,7 @@ class PreKeyWhisperMessage(CiphertextMessage):
         device_id: int,
         pre_key_id: int,
         signed_pre_key_id: int,
-        ec_public_base_key: ECPublicKey,
+        ec_public_base_key: CurvePublicKey,
         identity_key: IdentityKey,
         whisper_message: WhisperMessage,
     ) -> None:
@@ -45,7 +45,7 @@ class PreKeyWhisperMessage(CiphertextMessage):
         device_id: int,
         pre_key_id: int,
         signed_pre_key_id: int,
-        ec_public_base_key: ECPublicKey,
+        ec_public_base_key: CurvePublicKey,
         identity_key: IdentityKey,
         whisper_message: WhisperMessage,
     ) -> PreKeyWhisperMessage:
@@ -134,7 +134,7 @@ class PreKeyWhisperMessage(CiphertextMessage):
     def get_signed_pre_key_id(self) -> int:
         return self._signed_pre_key_id
 
-    def get_base_key(self) -> ECPublicKey:
+    def get_base_key(self) -> CurvePublicKey:
         return self._ec_public_base_key
 
     def get_whisper_message(self) -> WhisperMessage:

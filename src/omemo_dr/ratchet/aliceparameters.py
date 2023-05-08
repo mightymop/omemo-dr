@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from ..ecc.ec import ECPublicKey
+from ..ecc.djbec import CurvePublicKey
 from ..ecc.eckeypair import ECKeyPair
 from ..identitykey import IdentityKey
 from ..identitykeypair import IdentityKeyPair
@@ -12,9 +12,9 @@ class AliceParameters:
         our_identity_key: IdentityKeyPair,
         our_base_key: ECKeyPair,
         their_identity_key: IdentityKey,
-        their_signed_pre_key: ECPublicKey,
-        their_ratchet_key: ECPublicKey,
-        their_one_time_pre_key: ECPublicKey | None,
+        their_signed_pre_key: CurvePublicKey,
+        their_ratchet_key: CurvePublicKey,
+        their_one_time_pre_key: CurvePublicKey,
     ) -> None:
         self._our_base_key = our_base_key
         self._our_identity_key = our_identity_key
@@ -32,11 +32,11 @@ class AliceParameters:
     def get_their_identity_key(self) -> IdentityKey:
         return self._their_identity_key
 
-    def get_their_signed_pre_key(self) -> ECPublicKey:
+    def get_their_signed_pre_key(self) -> CurvePublicKey:
         return self._their_signed_pre_key
 
-    def get_their_one_time_pre_key(self) -> ECPublicKey | None:
+    def get_their_one_time_pre_key(self) -> CurvePublicKey:
         return self._their_one_time_pre_key
 
-    def get_their_ratchet_key(self) -> ECPublicKey:
+    def get_their_ratchet_key(self) -> CurvePublicKey:
         return self._their_ratchet_key

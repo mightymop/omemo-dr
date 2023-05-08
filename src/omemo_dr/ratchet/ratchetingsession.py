@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from ..ecc.curve import Curve
-from ..ecc.ec import ECPublicKey
+from ..ecc.djbec import CurvePublicKey
 from ..kdf.hkdf import HKDF
 from ..state.sessionstate import SessionState
 from ..util.byteutil import ByteUtil
@@ -146,7 +146,7 @@ class RatchetingSession:
         )
 
     @staticmethod
-    def is_alice(our_key: ECPublicKey, their_key: ECPublicKey) -> bool:
+    def is_alice(our_key: CurvePublicKey, their_key: CurvePublicKey) -> bool:
         return our_key < their_key
 
     class DerivedKeys:

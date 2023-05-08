@@ -36,10 +36,12 @@ class PreKey(TypedDict):
 
 
 class OMEMOBundleProto(Protocol):
+    device_id: int
+    ik: bytes
+    namespace: str
+    otpks: list[PreKey]
     spk: PreKey
     spk_signature: bytes
-    ik: bytes
-    otpks: list[PreKey]
 
     def pick_prekey(self) -> PreKey:
         ...
@@ -47,10 +49,12 @@ class OMEMOBundleProto(Protocol):
 
 @dataclass
 class OMEMOBundle(OMEMOBundleProto):
+    device_id: int
+    ik: bytes
+    namespace: str
+    otpks: list[PreKey]
     spk: PreKey
     spk_signature: bytes
-    ik: bytes
-    otpks: list[PreKey]
 
     def pick_prekey(self) -> PreKey:
         return random.SystemRandom().choice(self.otpks)

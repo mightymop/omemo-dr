@@ -6,20 +6,20 @@ import binascii
 import textwrap
 
 from .ecc.curve import Curve
-from .ecc.ec import ECPublicKey
+from .ecc.djbec import CurvePublicKey
 
 
 class IdentityKey:
     def __init__(
         self,
-        ec_pub_key_or_bytes: Union[ECPublicKey, bytes, bytearray],
+        ec_pub_key_or_bytes: Union[CurvePublicKey, bytes, bytearray],
     ) -> None:
-        if isinstance(ec_pub_key_or_bytes, ECPublicKey):
+        if isinstance(ec_pub_key_or_bytes, CurvePublicKey):
             self._public_key = ec_pub_key_or_bytes
         else:
             self._public_key = Curve.decode_point(bytearray(ec_pub_key_or_bytes))
 
-    def get_public_key(self) -> ECPublicKey:
+    def get_public_key(self) -> CurvePublicKey:
         return self._public_key
 
     def serialize(self) -> bytes:

@@ -12,8 +12,8 @@ from .aes import aes_decrypt
 from .aes import aes_encrypt
 from .aes import get_new_iv
 from .aes import get_new_key
+from .const import NS_OMEMO_TMP
 from .const import OMEMOTrust
-from .ecc.djbec import CurvePublicKey
 from .identitykey import IdentityKey
 from .identitykeypair import IdentityKeyPair
 from .observable import Observable
@@ -89,27 +89,9 @@ class OMEMOSessionManager(Observable):
         for pre_key in pre_keys:
             self._storage.store_pre_key(pre_key.get_id(), pre_key)
 
-    def build_session(
-        self, address: str, device_id: int, bundle: OMEMOBundleProto
-    ) -> None:
-        session = SessionBuilder(self._storage, address, device_id)
-
-        prekey = bundle.pick_prekey()
-        otpk = CurvePublicKey(prekey["key"][1:])
-
-        spk = CurvePublicKey(bundle.spk["key"][1:])
-        ik = IdentityKey(CurvePublicKey(bundle.ik[1:]))
-
-        prekey_bundle = PreKeyBundle(
-            self._our_device_id,
-            device_id,
-            prekey["id"],
-            otpk,
-            bundle.spk["id"],
-            spk,
-            bundle.spk_signature,
-            ik,
-        )
+    def build_session(self, address: str, bundle: OMEMOBundleProto) -> None:
+        session = SessionBuilder(self._storage, address, bundle.device_id)
+        prekey_bundle = PreKeyBundle.from_proto(bundle)
 
         session.process_pre_key_bundle(prekey_bundle)
 
@@ -133,7 +115,7 @@ class OMEMOSessionManager(Observable):
         identity_key = self._storage.get_identity_key_pair().get_public_key()
         return identity_key.get_fingerprint(formatted=formatted)
 
-    def get_bundle(self) -> OMEMOBundle:
+    def get_bundle(self, namespace: str) -> OMEMOBundle:
         self._check_pre_key_count()
 
         bundle: dict[str, Any] = {"otpks": []}
@@ -155,7 +137,9 @@ class OMEMOSessionManager(Observable):
             "id": spk.get_id(),
         }
 
-        return OMEMOBundle(**bundle)
+        device_id = self.get_our_device()
+
+        return OMEMOBundle(**bundle, device_id=device_id, namespace=namespace)
 
     def decrypt_message(
         self, omemo_message: OMEMOMessageProto, address: str
@@ -346,7 +330,7 @@ class OMEMOSessionManager(Observable):
         self._storage.set_identity_last_seen(address, identity_key)
 
         self.add_device(address, device)
-        self._notify("republish-bundle", self.get_bundle())
+        self._notify("republish-bundle", self.get_bundle(NS_OMEMO_TMP))
         return key, fingerprint, trust
 
     def _process_message(

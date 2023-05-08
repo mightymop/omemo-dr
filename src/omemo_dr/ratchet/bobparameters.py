@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from ..ecc.ec import ECPublicKey
+from ..ecc.djbec import CurvePublicKey
 from ..ecc.eckeypair import ECKeyPair
 from ..identitykey import IdentityKey
 from ..identitykeypair import IdentityKeyPair
@@ -14,7 +14,7 @@ class BobParameters:
         our_ratchet_key: ECKeyPair,
         our_one_time_pre_key: ECKeyPair | None,
         their_identity_key: IdentityKey,
-        their_base_key: ECPublicKey,
+        their_base_key: CurvePublicKey,
     ) -> None:
         self._our_identity_key = our_identity_key
         self._our_signed_pre_key = our_signed_pre_key
@@ -35,7 +35,7 @@ class BobParameters:
     def get_their_identity_key(self) -> IdentityKey:
         return self._their_identity_key
 
-    def get_their_base_key(self) -> ECPublicKey:
+    def get_their_base_key(self) -> CurvePublicKey:
         return self._their_base_key
 
     def get_our_ratchet_key(self) -> ECKeyPair:

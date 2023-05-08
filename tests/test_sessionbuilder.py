@@ -1,6 +1,7 @@
 import time
 import unittest
 
+from omemo_dr.const import NS_OMEMO_TMP
 from omemo_dr.ecc.curve import Curve
 from omemo_dr.exceptions import InvalidKeyException
 from omemo_dr.protocol.ciphertextmessage import CiphertextMessage
@@ -32,8 +33,8 @@ class SessionBuilderTest(unittest.TestCase):
         )
 
         bob_pre_key = PreKeyBundle(
-            bob_store.get_our_device_id(),
             1,
+            NS_OMEMO_TMP,
             31337,
             bob_pre_key_pair.get_public_key(),
             22,
@@ -136,8 +137,8 @@ class SessionBuilderTest(unittest.TestCase):
             modified_signature[int(i / 8)] ^= 0x01 << (i % 8)
 
             bob_pre_key = PreKeyBundle(
-                bob_identity_key_store.get_our_device_id(),
                 1,
+                NS_OMEMO_TMP,
                 31337,
                 bob_pre_key_pair.get_public_key(),
                 22,
@@ -150,8 +151,8 @@ class SessionBuilderTest(unittest.TestCase):
                 alice_session_builder.process_pre_key_bundle(bob_pre_key)
 
         bob_pre_key = PreKeyBundle(
-            bob_identity_key_store.get_our_device_id(),
             1,
+            NS_OMEMO_TMP,
             31337,
             bob_pre_key_pair.get_public_key(),
             22,

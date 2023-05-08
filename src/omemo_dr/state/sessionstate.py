@@ -8,7 +8,6 @@ import google.protobuf.message
 
 from ..ecc.curve import Curve
 from ..ecc.djbec import CurvePublicKey
-from ..ecc.ec import ECPublicKey
 from ..ecc.eckeypair import ECKeyPair
 from ..identitykeypair import IdentityKey
 from ..identitykeypair import IdentityKeyPair
@@ -355,7 +354,7 @@ class SessionState:
 
 class UnacknowledgedPreKeyMessageItems:
     def __init__(
-        self, pre_key_id: int, signed_pre_key_id: int, base_key: ECPublicKey
+        self, pre_key_id: int, signed_pre_key_id: int, base_key: CurvePublicKey
     ) -> None:
         self._pre_key_id = pre_key_id
         self._signed_pre_key_id = signed_pre_key_id
@@ -367,7 +366,7 @@ class UnacknowledgedPreKeyMessageItems:
     def get_signed_pre_key_id(self) -> int:
         return self._signed_pre_key_id
 
-    def get_base_key(self) -> ECPublicKey:
+    def get_base_key(self) -> CurvePublicKey:
         return self._base_key
 
 

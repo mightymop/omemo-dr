@@ -5,6 +5,9 @@ from typing import Any
 import binascii
 
 from .. import curve
+from ..const import ENCODED_KEY_LENGTH
+from ..const import LEGACY_ENCODED_KEY_LENGTH
+from ..exceptions import InvalidKeyException
 from ..util.byteutil import ByteUtil
 from .ec import ECPrivateKey
 from .ec import ECPublicKey
@@ -44,6 +47,17 @@ class DjbECPublicKey(ECPublicKey):
 
 
 class CurvePublicKey(DjbECPublicKey):
+    @classmethod
+    def from_bytes(cls, bytes_: bytes) -> CurvePublicKey:
+        key_length = len(bytes_)
+        if key_length == LEGACY_ENCODED_KEY_LENGTH and bytes_[0] == 0x05:
+            return cls(bytes_[1:])
+
+        if key_length == ENCODED_KEY_LENGTH:
+            return cls(bytes_)
+
+        raise InvalidKeyException("Unknown key type or length: %s" % bytes_)
+
     def serialize(self) -> bytes:
         combined = ByteUtil.combine([DJB_TYPE], self._public_key)
         return bytes(combined)
@@ -53,6 +67,14 @@ class CurvePublicKey(DjbECPublicKey):
 
 
 class EdPublicKey(DjbECPublicKey):
+    @classmethod
+    def from_bytes(cls, bytes_: bytes) -> EdPublicKey:
+        key_length = len(bytes_)
+        if key_length == ENCODED_KEY_LENGTH:
+            return cls(bytes_)
+
+        raise InvalidKeyException("Unknown key type or length: %s" % bytes_)
+
     def to_curve(self) -> CurvePublicKey:
         return CurvePublicKey(curve.convert_ed_to_curve_pubkey(self._public_key))
 

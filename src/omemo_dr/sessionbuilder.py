@@ -97,31 +97,31 @@ class SessionBuilder:
 
         return message.get_pre_key_id()
 
-    def process_pre_key_bundle(self, pre_key: PreKeyBundle) -> None:
+    def process_pre_key_bundle(self, bundle: PreKeyBundle) -> None:
         if not self._store.is_trusted_identity(
-            self._recipient_id, pre_key.get_identity_key()
+            self._recipient_id, bundle.get_identity_key()
         ):
             raise UntrustedIdentityException(
-                self._recipient_id, pre_key.get_identity_key()
+                self._recipient_id, bundle.get_identity_key()
             )
 
         if not Curve.verify_signature(
-            pre_key.get_identity_key().get_public_key(),
-            pre_key.get_signed_pre_key().serialize(),
-            pre_key.get_signed_pre_key_signature(),
+            bundle.get_identity_key().get_public_key(),
+            bundle.get_signed_pre_key().serialize(),
+            bundle.get_signed_pre_key_signature(),
         ):
             raise InvalidKeyException("Invalid signature on device key!")
 
         session_record = self._store.load_session(self._recipient_id, self._device_id)
         our_base_key = Curve.generate_key_pair()
-        their_signed_pre_key = pre_key.get_signed_pre_key()
-        their_one_time_pre_key = pre_key.get_pre_key()
-        their_one_time_pre_key_id = pre_key.get_pre_key_id()
+        their_signed_pre_key = bundle.get_signed_pre_key()
+        their_one_time_pre_key = bundle.get_pre_key()
+        their_one_time_pre_key_id = bundle.get_pre_key_id()
 
         parameters = AliceParameters(
             self._store.get_identity_key_pair(),
             our_base_key,
-            pre_key.get_identity_key(),
+            bundle.get_identity_key(),
             their_signed_pre_key,
             their_signed_pre_key,
             their_one_time_pre_key,
@@ -132,23 +132,23 @@ class SessionBuilder:
 
         RatchetingSession.initialize_session_as_alice(
             session_record.get_session_state(),
-            pre_key.get_session_version(),
+            bundle.get_session_version(),
             parameters,
         )
 
         session_record.get_session_state().set_unacknowledged_pre_key_message(
             their_one_time_pre_key_id,
-            pre_key.get_signed_pre_key_id(),
+            bundle.get_signed_pre_key_id(),
             our_base_key.get_public_key(),
         )
         session_record.get_session_state().set_our_device_id(
             self._store.get_our_device_id()
         )
         session_record.get_session_state().set_remote_device_id(
-            pre_key.get_remote_device_id()
+            bundle.get_remote_device_id()
         )
         session_record.get_session_state().set_alice_base_key(
             our_base_key.get_public_key().serialize()
         )
         self._store.store_session(self._recipient_id, self._device_id, session_record)
-        self._store.save_identity(self._recipient_id, pre_key.get_identity_key())
+        self._store.save_identity(self._recipient_id, bundle.get_identity_key())
