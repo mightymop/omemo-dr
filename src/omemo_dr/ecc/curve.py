@@ -5,14 +5,10 @@ from typing import Union
 import os
 
 from .. import curve
-from ..exceptions import InvalidKeyException
 from .djbec import CurvePublicKey
 from .djbec import DjbECPrivateKey
 from .djbec import EdPublicKey
 from .eckeypair import ECKeyPair
-
-LEGACY_ENCODED_KEY_LENGTH = 33
-ENCODED_KEY_LENGTH = 32
 
 
 class Curve:
@@ -33,16 +29,7 @@ class Curve:
 
     @staticmethod
     def decode_point(bytes_: bytes) -> CurvePublicKey:
-        key_len = len(bytes_)
-
-        if key_len == LEGACY_ENCODED_KEY_LENGTH and bytes_[0] == 0x05:
-            return CurvePublicKey.from_bytes(bytes_)
-
-        elif key_len == ENCODED_KEY_LENGTH:
-            return EdPublicKey.from_bytes(bytes_).to_curve()
-
-        else:
-            raise InvalidKeyException("Unknown key type or length: %s" % bytes_)
+        return CurvePublicKey.from_bytes(bytes_)
 
     @staticmethod
     def decode_private_point(_bytes: bytes) -> DjbECPrivateKey:
