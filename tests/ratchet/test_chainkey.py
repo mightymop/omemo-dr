@@ -6,7 +6,7 @@ from omemo_dr.ratchet.chainkey import ChainKey
 
 class ChainKeyTest(unittest.TestCase):
     def test_chain_key_derivation_v2(self):
-        seed = bytearray(
+        seed = bytes(
             [
                 0x8A,
                 0xB7,
@@ -43,7 +43,7 @@ class ChainKeyTest(unittest.TestCase):
             ]
         )
 
-        message_key = bytearray(
+        message_key = bytes(
             [
                 0x02,
                 0xA9,
@@ -80,7 +80,7 @@ class ChainKeyTest(unittest.TestCase):
             ]
         )
 
-        mac_key = bytearray(
+        mac_key = bytes(
             [
                 0xBF,
                 0xBE,
@@ -117,7 +117,7 @@ class ChainKeyTest(unittest.TestCase):
             ]
         )
 
-        next_chain_key = bytearray(
+        next_chain_key = bytes(
             [
                 0x28,
                 0xE8,

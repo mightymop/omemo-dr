@@ -7,7 +7,7 @@ from omemo_dr.util.keyhelper import KeyHelper
 
 class Curve25519Test(unittest.TestCase):
     def test_agreement(self):
-        alice_public = bytearray(
+        alice_public = bytes(
             [
                 0x05,
                 0x1B,
@@ -44,7 +44,7 @@ class Curve25519Test(unittest.TestCase):
                 0x28,
             ]
         )
-        alice_private = bytearray(
+        alice_private = bytes(
             [
                 0xC8,
                 0x06,
@@ -81,7 +81,7 @@ class Curve25519Test(unittest.TestCase):
             ]
         )
 
-        bob_public = bytearray(
+        bob_public = bytes(
             [
                 0x05,
                 0x65,
@@ -119,7 +119,7 @@ class Curve25519Test(unittest.TestCase):
             ]
         )
 
-        bob_private = bytearray(
+        bob_private = bytes(
             [
                 0xB0,
                 0x3B,
@@ -156,7 +156,7 @@ class Curve25519Test(unittest.TestCase):
             ]
         )
 
-        shared = bytearray(
+        shared = bytes(
             [
                 0x32,
                 0x5F,
@@ -226,11 +226,11 @@ class Curve25519Test(unittest.TestCase):
         KeyHelper.generate_signed_pre_key(identity_key_pair, 0)
 
     def test_signature(self):
-        # aliceIdentityPrivate = bytearray([0xc0, 0x97, 0x24, 0x84, 0x12, 0xe5, 0x8b, 0xf0, 0x5d, 0xf4, 0x87, 0x96,
+        # aliceIdentityPrivate = bytes([0xc0, 0x97, 0x24, 0x84, 0x12, 0xe5, 0x8b, 0xf0, 0x5d, 0xf4, 0x87, 0x96,
         #                                   0x82, 0x05, 0x13, 0x27, 0x94, 0x17, 0x8e, 0x36, 0x76, 0x37, 0xf5, 0x81,
         #                                   0x8f, 0x81, 0xe0, 0xe6, 0xce, 0x73, 0xe8, 0x65])
 
-        alice_identity_public = bytearray(
+        alice_identity_public = bytes(
             [
                 0x05,
                 0xAB,
@@ -268,7 +268,7 @@ class Curve25519Test(unittest.TestCase):
             ]
         )
 
-        alice_ephemeral_public = bytearray(
+        alice_ephemeral_public = bytes(
             [
                 0x05,
                 0xED,
@@ -306,7 +306,7 @@ class Curve25519Test(unittest.TestCase):
             ]
         )
 
-        alice_signature = bytearray(
+        alice_signature = bytes(
             [
                 0x5D,
                 0xE8,
@@ -383,6 +383,6 @@ class Curve25519Test(unittest.TestCase):
         assert isinstance(alice_ephemeral, CurvePublicKey)
 
         res = Curve.verify_signature(
-            alice_public_key, alice_ephemeral.serialize(), bytes(alice_signature)
+            alice_public_key, alice_ephemeral.serialize(), alice_signature
         )
         self.assertTrue(res)

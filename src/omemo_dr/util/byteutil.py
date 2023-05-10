@@ -6,7 +6,7 @@ from typing import Optional
 
 class ByteUtil:
     @staticmethod
-    def combine(*args: Any) -> bytearray:
+    def combine(*args: Any) -> bytes:
         baos = bytearray()
         for a in args:
             if isinstance(a, (list, bytearray, str, bytes)):
@@ -14,7 +14,7 @@ class ByteUtil:
             else:
                 baos.append(a)
 
-        return baos
+        return bytes(baos)
 
     @staticmethod
     def split(

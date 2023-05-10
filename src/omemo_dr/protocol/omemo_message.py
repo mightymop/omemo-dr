@@ -91,7 +91,7 @@ class OMEMOMessage(CiphertextMessage):
             raise InvalidMessageException(str(error))
 
         try:
-            sender_ratchet_key = Curve.decode_point(bytearray(omemo_message.dh_pub))
+            sender_ratchet_key = Curve.decode_point(omemo_message.dh_pub)
             assert isinstance(sender_ratchet_key, CurvePublicKey)
         except InvalidKeyException as error:
             raise InvalidMessageException(str(error))

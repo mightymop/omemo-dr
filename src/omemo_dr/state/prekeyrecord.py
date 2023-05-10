@@ -35,8 +35,8 @@ class PreKeyRecord:
         return self._structure.id
 
     def get_key_pair(self):
-        public_key = Curve.decode_point(bytearray(self._structure.publicKey))
-        private_key = Curve.decode_private_point(bytearray(self._structure.privateKey))
+        public_key = Curve.decode_point(self._structure.publicKey)
+        private_key = Curve.decode_private_point(self._structure.privateKey)
         return ECKeyPair(public_key, private_key)
 
     def serialize(self) -> bytes:

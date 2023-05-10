@@ -58,7 +58,7 @@ class RatchetingSession:
             )
 
         derived_keys = RatchetingSession.calculate_derived_keys(
-            session_version, secrets
+            session_version, bytes(secrets)
         )
         sending_chain = derived_keys.get_root_key().create_chain(
             parameters.get_their_ratchet_key(), sending_ratchet_key
@@ -117,7 +117,7 @@ class RatchetingSession:
             )
 
         derived_keys = RatchetingSession.calculate_derived_keys(
-            session_version, secrets
+            session_version, bytes(secrets)
         )
         session_state.set_sender_chain(
             parameters.get_our_ratchet_key(), derived_keys.get_chain_key()
@@ -138,7 +138,7 @@ class RatchetingSession:
             domain_separator = "OMEMO Payload"
         kdf = HKDF(session_version)
         derived_secret_bytes = kdf.derive_secrets(
-            master_secret, bytearray(domain_separator.encode()), 64
+            master_secret, domain_separator.encode(), 64
         )
         derived_secrets = ByteUtil.split(derived_secret_bytes, 32, 32)
         return RatchetingSession.DerivedKeys(

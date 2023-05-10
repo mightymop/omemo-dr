@@ -39,8 +39,6 @@ class SessionCipher:
         if isinstance(padded_message, str):
             padded_message = padded_message.encode()
 
-        padded_message = bytearray(padded_message)
-
         session_record = self._store.load_session(self._recipient_id, self._device_id)
         session_state = session_record.get_session_state()
         chain_key = session_state.get_sender_chain_key()
@@ -228,10 +226,10 @@ class SessionCipher:
         return chain_key.get_message_keys()
 
     def get_ciphertext(
-        self, version: int, message_keys: MessageKeys, plain_text: bytearray
+        self, version: int, message_keys: MessageKeys, plain_text: bytes
     ) -> bytes:
         cipher = AESCipher(message_keys.get_cipher_key(), message_keys.get_iv())
-        return cipher.encrypt(bytes(plain_text))
+        return cipher.encrypt(plain_text)
 
     def get_plaintext(
         self, version: int, message_keys: MessageKeys, cipher_text: bytes

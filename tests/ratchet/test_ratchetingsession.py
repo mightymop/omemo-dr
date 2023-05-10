@@ -11,7 +11,7 @@ from omemo_dr.state.sessionstate import SessionState
 
 class RatchetingSessionTest(unittest.TestCase):
     def test_ratcheting_session_as_bob(self):
-        bob_public = bytearray(
+        bob_public = bytes(
             [
                 0x05,
                 0x2C,
@@ -49,7 +49,7 @@ class RatchetingSessionTest(unittest.TestCase):
             ]
         )
 
-        bob_private = bytearray(
+        bob_private = bytes(
             [
                 0xA1,
                 0xCA,
@@ -86,7 +86,7 @@ class RatchetingSessionTest(unittest.TestCase):
             ]
         )
 
-        bob_identity_public = bytearray(
+        bob_identity_public = bytes(
             [
                 0x05,
                 0xF1,
@@ -124,7 +124,7 @@ class RatchetingSessionTest(unittest.TestCase):
             ]
         )
 
-        bob_identity_private = bytearray(
+        bob_identity_private = bytes(
             [
                 0x48,
                 0x75,
@@ -161,7 +161,7 @@ class RatchetingSessionTest(unittest.TestCase):
             ]
         )
 
-        alice_base_public = bytearray(
+        alice_base_public = bytes(
             [
                 0x05,
                 0x47,
@@ -199,11 +199,11 @@ class RatchetingSessionTest(unittest.TestCase):
             ]
         )
 
-        # aliceEphemeralPublic = bytearray([0x05, 0x6c, 0x3e, 0x0d, 0x1f, 0x52, 0x02, 0x83, 0xef, 0xcc, 0x55, 0xfc,
+        # aliceEphemeralPublic = bytes([0x05, 0x6c, 0x3e, 0x0d, 0x1f, 0x52, 0x02, 0x83, 0xef, 0xcc, 0x55, 0xfc,
         #                                   0xa5, 0xe6, 0x70, 0x75, 0xb9, 0x04, 0x00, 0x7f, 0x18, 0x81, 0xd1, 0x51,
         #                                   0xaf, 0x76, 0xdf, 0x18, 0xc5, 0x1d, 0x29, 0xd3, 0x4b])
 
-        alice_identity_public = bytearray(
+        alice_identity_public = bytes(
             [
                 0x05,
                 0xB4,
@@ -241,7 +241,7 @@ class RatchetingSessionTest(unittest.TestCase):
             ]
         )
 
-        sender_chain = bytearray(
+        sender_chain = bytes(
             [
                 0xD2,
                 0x2F,

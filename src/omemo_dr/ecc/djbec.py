@@ -59,8 +59,7 @@ class CurvePublicKey(DjbECPublicKey):
         raise InvalidKeyException("Unknown key type or length: %s" % bytes_)
 
     def serialize(self) -> bytes:
-        combined = ByteUtil.combine([DJB_TYPE], self._public_key)
-        return bytes(combined)
+        return ByteUtil.combine([DJB_TYPE], self._public_key)
 
     def to_ed(self) -> EdPublicKey:
         return EdPublicKey(curve.convert_curve_to_ed_pubkey(self._public_key))

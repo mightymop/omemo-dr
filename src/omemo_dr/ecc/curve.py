@@ -32,7 +32,7 @@ class Curve:
         return ECKeyPair(CurvePublicKey(public_key), DjbECPrivateKey(private_key))
 
     @staticmethod
-    def decode_point(bytes_: bytearray) -> CurvePublicKey:
+    def decode_point(bytes_: bytes) -> CurvePublicKey:
         key_len = len(bytes_)
 
         if key_len == LEGACY_ENCODED_KEY_LENGTH and bytes_[0] == 0x05:

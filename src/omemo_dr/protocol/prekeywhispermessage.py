@@ -62,7 +62,7 @@ class PreKeyWhisperMessage(CiphertextMessage):
         version_bytes = ByteUtil.ints_to_byte_high_and_low(3, 3)
         message_bytes = prekey_message.SerializeToString()
 
-        serialized = bytes(ByteUtil.combine(version_bytes, message_bytes))
+        serialized = ByteUtil.combine(version_bytes, message_bytes)
 
         return cls(
             serialized,
@@ -99,10 +99,10 @@ class PreKeyWhisperMessage(CiphertextMessage):
             pre_key_id = pre_key_whisper_message.preKeyId
             signed_pre_key_id = pre_key_whisper_message.signedPreKeyId
 
-            base_key = Curve.decode_point(bytearray(pre_key_whisper_message.baseKey))
+            base_key = Curve.decode_point(pre_key_whisper_message.baseKey)
 
             identity_key = IdentityKey(
-                Curve.decode_point(bytearray(pre_key_whisper_message.identityKey))
+                Curve.decode_point(pre_key_whisper_message.identityKey)
             )
             message = WhisperMessage.from_bytes(pre_key_whisper_message.message)
         except (InvalidKeyException, DecodeError) as error:

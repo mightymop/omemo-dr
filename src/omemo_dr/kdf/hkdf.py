@@ -26,7 +26,7 @@ class HKDF:
         output_length: int,
         salt: Optional[bytes] = None,
     ) -> bytes:
-        salt = salt or bytearray(self.HASH_OUTPUT_SIZE)
+        salt = salt or bytes(self.HASH_OUTPUT_SIZE)
         prk = self._extract(salt, input_key_material)
         return self._expand(prk, info, output_length)
 
@@ -37,7 +37,7 @@ class HKDF:
 
     def _expand(self, prk: bytes, info: bytes, output_size: int) -> bytes:
         iterations = int(math.ceil(float(output_size) / float(self.HASH_OUTPUT_SIZE)))
-        mixin = bytearray()
+        mixin = b""
         results = bytearray()
         remaining_bytes = output_size
 
@@ -46,8 +46,8 @@ class HKDF:
             iterations + self._get_iteration_start_offset(),
         ):
             mac = hmac.new(prk, digestmod=hashlib.sha256)
-            mac.update(bytes(mixin))
-            mac.update(bytes(info))
+            mac.update(mixin)
+            mac.update(info)
             updateChr = chr(i % 256)
             mac.update(updateChr.encode())
 

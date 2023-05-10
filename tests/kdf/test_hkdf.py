@@ -5,7 +5,7 @@ from omemo_dr.kdf.hkdf import HKDF
 
 class HKDFTest(unittest.TestCase):
     def test_vector_v3(self):
-        ikm = bytearray(
+        ikm = bytes(
             [
                 0x0B,
                 0x0B,
@@ -32,7 +32,7 @@ class HKDFTest(unittest.TestCase):
             ]
         )
 
-        salt = bytearray(
+        salt = bytes(
             [
                 0x00,
                 0x01,
@@ -50,9 +50,9 @@ class HKDFTest(unittest.TestCase):
             ]
         )
 
-        info = bytearray([0xF0, 0xF1, 0xF2, 0xF3, 0xF4, 0xF5, 0xF6, 0xF7, 0xF8, 0xF9])
+        info = bytes([0xF0, 0xF1, 0xF2, 0xF3, 0xF4, 0xF5, 0xF6, 0xF7, 0xF8, 0xF9])
 
-        okm = bytearray(
+        okm = bytes(
             [
                 0x3C,
                 0xB2,
@@ -103,7 +103,7 @@ class HKDFTest(unittest.TestCase):
         self.assertEqual(okm, actual_output)
 
     def test_vector_long_v3(self):
-        ikm = bytearray(
+        ikm = bytes(
             [
                 0x00,
                 0x01,
@@ -188,7 +188,7 @@ class HKDFTest(unittest.TestCase):
             ]
         )
 
-        salt = bytearray(
+        salt = bytes(
             [
                 0x60,
                 0x61,
@@ -273,7 +273,7 @@ class HKDFTest(unittest.TestCase):
             ]
         )
 
-        info = bytearray(
+        info = bytes(
             [
                 0xB0,
                 0xB1,
@@ -358,7 +358,7 @@ class HKDFTest(unittest.TestCase):
             ]
         )
 
-        okm = bytearray(
+        okm = bytes(
             [
                 0xB1,
                 0x1E,
@@ -449,7 +449,7 @@ class HKDFTest(unittest.TestCase):
         self.assertEqual(okm, actual_output)
 
     def test_vector_v3_2(self):
-        ikm = bytearray(
+        ikm = bytes(
             [
                 0x0B,
                 0x0B,
@@ -476,7 +476,7 @@ class HKDFTest(unittest.TestCase):
             ]
         )
 
-        salt = bytearray(
+        salt = bytes(
             [
                 0x00,
                 0x01,
@@ -494,9 +494,9 @@ class HKDFTest(unittest.TestCase):
             ]
         )
 
-        info = bytearray([0xF0, 0xF1, 0xF2, 0xF3, 0xF4, 0xF5, 0xF6, 0xF7, 0xF8, 0xF9])
+        info = bytes([0xF0, 0xF1, 0xF2, 0xF3, 0xF4, 0xF5, 0xF6, 0xF7, 0xF8, 0xF9])
 
-        okm = bytearray(
+        okm = bytes(
             [
                 0x6E,
                 0xC2,

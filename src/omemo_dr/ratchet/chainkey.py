@@ -7,8 +7,8 @@ from ..kdf.derivedmessagesecrets import DerivedMessageSecrets
 from ..kdf.hkdf import HKDF
 from ..kdf.messagekeys import MessageKeys
 
-MESSAGE_KEY_SEED = bytearray([0x01])
-CHAIN_KEY_SEED = bytearray([0x02])
+MESSAGE_KEY_SEED = bytes([0x01])
+CHAIN_KEY_SEED = bytes([0x02])
 
 
 class ChainKey:
@@ -36,7 +36,7 @@ class ChainKey:
         input_key_material = self.get_base_material(MESSAGE_KEY_SEED)
         key_material_bytes = self._kdf.derive_secrets(
             input_key_material,
-            bytearray(domain_separator.encode()),
+            domain_separator.encode(),
             DerivedMessageSecrets.SIZE,
         )
         key_material = DerivedMessageSecrets(key_material_bytes)

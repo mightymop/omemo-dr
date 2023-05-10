@@ -62,7 +62,7 @@ class WhisperMessage(CiphertextMessage):
             ByteUtil.combine(version, message),
         )
 
-        serialized = bytes(ByteUtil.combine(version, message, mac))
+        serialized = ByteUtil.combine(version, message, mac)
 
         return cls(
             serialized,
@@ -94,9 +94,7 @@ class WhisperMessage(CiphertextMessage):
             raise InvalidMessageException("Incomplete message")
 
         try:
-            sender_ratchet_key = Curve.decode_point(
-                bytearray(whisper_message.ratchetKey)
-            )
+            sender_ratchet_key = Curve.decode_point(whisper_message.ratchetKey)
             assert isinstance(sender_ratchet_key, CurvePublicKey)
         except InvalidKeyException as e:
             raise InvalidMessageException(str(e))

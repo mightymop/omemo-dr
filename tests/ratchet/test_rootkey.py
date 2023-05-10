@@ -9,7 +9,7 @@ from omemo_dr.ratchet.rootkey import RootKey
 
 class RootKeyTest(unittest.TestCase):
     def test_root_key_derivation_v2(self):
-        root_key_seed = bytearray(
+        root_key_seed = bytes(
             [
                 0x7B,
                 0xA6,
@@ -46,7 +46,7 @@ class RootKeyTest(unittest.TestCase):
             ]
         )
 
-        alice_public = bytearray(
+        alice_public = bytes(
             [
                 0x05,
                 0xEE,
@@ -84,7 +84,7 @@ class RootKeyTest(unittest.TestCase):
             ]
         )
 
-        alice_private = bytearray(
+        alice_private = bytes(
             [
                 0x21,
                 0x68,
@@ -121,7 +121,7 @@ class RootKeyTest(unittest.TestCase):
             ]
         )
 
-        bob_public = bytearray(
+        bob_public = bytes(
             [
                 0x05,
                 0xAB,
@@ -159,7 +159,7 @@ class RootKeyTest(unittest.TestCase):
             ]
         )
 
-        next_root = bytearray(
+        next_root = bytes(
             [
                 0xB1,
                 0x14,
@@ -196,7 +196,7 @@ class RootKeyTest(unittest.TestCase):
             ]
         )
 
-        next_chain = bytearray(
+        next_chain = bytes(
             [
                 0x9D,
                 0x7D,

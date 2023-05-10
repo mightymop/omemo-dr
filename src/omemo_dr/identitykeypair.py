@@ -34,10 +34,10 @@ class IdentityKeyPair:
         return cls(structure)
 
     def get_public_key(self) -> IdentityKey:
-        return IdentityKey(bytearray(self._structure.publicKey))
+        return IdentityKey(self._structure.publicKey)
 
     def get_private_key(self) -> DjbECPrivateKey:
-        return Curve.decode_private_point(bytearray(self._structure.privateKey))
+        return Curve.decode_private_point(self._structure.privateKey)
 
     def serialize(self) -> bytes:
         return self._structure.SerializeToString()
