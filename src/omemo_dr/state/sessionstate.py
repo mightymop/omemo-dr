@@ -10,7 +10,6 @@ from ..ecc.curve import Curve
 from ..ecc.djbec import CurvePublicKey
 from ..ecc.eckeypair import ECKeyPair
 from ..identitykeypair import IdentityKey
-from ..identitykeypair import IdentityKeyPair
 from ..kdf.hkdf import HKDF
 from ..kdf.messagekeys import MessageKeys
 from ..ratchet.chainkey import ChainKey
@@ -247,63 +246,6 @@ class SessionState:
         chain.chainKey.index = chain_key.get_index()
 
         self._session_structure.receiverChains[chain_and_index[1]].CopyFrom(chain)
-
-    def set_pending_key_exchange(
-        self,
-        sequence: int,
-        our_base_key: ECKeyPair,
-        our_ratchet_key: ECKeyPair,
-        our_identity_key: IdentityKeyPair,
-    ) -> None:
-        structure = cast(
-            PendingKeyExchangeStructureProto,
-            self._session_structure.pending_key_exchange(),  # pyright: ignore
-        )
-        structure.sequence = sequence
-        structure.localBaseKey = our_base_key.get_public_key().serialize()
-        structure.localBaseKeyPrivate = our_base_key.get_private_key().serialize()
-        structure.localRatchetKey = our_ratchet_key.get_public_key().serialize()
-        structure.localRatchetKeyPrivate = our_ratchet_key.get_private_key().serialize()
-        structure.localIdentityKey = our_identity_key.get_public_key().serialize()
-        structure.localIdentityKeyPrivate = (
-            our_identity_key.get_private_key().serialize()
-        )
-
-        self._session_structure.pendingKeyExchange.MergeFrom(structure)
-
-    def get_pending_key_exchange_sequence(self) -> int:
-        return self._session_structure.pendingKeyExchange.sequence
-
-    def get_pending_key_exchange_base_key(self) -> ECKeyPair:
-        public_key = Curve.decode_point(
-            self._session_structure.pendingKeyExchange.localBaseKey
-        )
-        private_key = Curve.decode_private_point(
-            self._session_structure.pendingKeyExchange.localBaseKeyPrivate
-        )
-        return ECKeyPair(public_key, private_key)
-
-    def get_pending_key_exchange_ratchet_key(self) -> ECKeyPair:
-        public_key = Curve.decode_point(
-            self._session_structure.pendingKeyExchange.localRatchetKey
-        )
-        private_key = Curve.decode_private_point(
-            self._session_structure.pendingKeyExchange.localRatchetKeyPrivate
-        )
-        return ECKeyPair(public_key, private_key)
-
-    def get_pending_key_exchange_identity_key(self) -> IdentityKeyPair:
-        public_key = IdentityKey(
-            self._session_structure.pendingKeyExchange.localIdentityKey
-        )
-
-        private_key = Curve.decode_private_point(
-            self._session_structure.pendingKeyExchange.localIdentityKeyPrivate
-        )
-        return IdentityKeyPair.new(public_key, private_key)
-
-    def has_pending_key_exchange(self) -> bool:
-        return self._session_structure.HasField("pendingKeyExchange")
 
     def set_unacknowledged_pre_key_message(
         self, pre_key_id: int, signed_pre_key_id: int, base_key: CurvePublicKey
