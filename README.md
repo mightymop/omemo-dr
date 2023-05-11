@@ -5,8 +5,8 @@ This is a python port of [libsignal-protocol-java](https://github.com/WhisperSys
 
 # Dependencies
 
- - [protobuf 3.0+](https://github.com/google/protobuf/)
- - [cryptography](https://cryptography.io)
+ - [protobuf](https://pypi.org/project/protobuf/) (>=4.21.0)
+ - [cryptography](https://pypi.org/project/cryptography/)
 
 ## Linux
 

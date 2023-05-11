@@ -21,7 +21,7 @@ classifiers = [
 ]
 dependencies = [
   "cryptography",
-  "protobuf>=3.0.0",
+  "protobuf>=4.21.0",
 ]
 dynamic = ["version"]
 
