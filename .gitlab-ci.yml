@@ -24,6 +24,16 @@ test-pyright:
     - node_modules/.bin/pyright
   interruptible: true
 
+test-unittest:
+  stage: test
+  rules:
+    - changes:
+      - "**/*.py"
+  script:
+    - pip install .
+    - python -m unittest discover -v
+  interruptible: true
+
 test-ruff:
   stage: test
   rules:
