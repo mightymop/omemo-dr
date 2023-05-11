@@ -12,7 +12,7 @@ class BobParameters:
         our_identity_key: IdentityKeyPair,
         our_signed_pre_key: ECKeyPair,
         our_ratchet_key: ECKeyPair,
-        our_one_time_pre_key: ECKeyPair | None,
+        our_one_time_pre_key: ECKeyPair,
         their_identity_key: IdentityKey,
         their_base_key: CurvePublicKey,
     ) -> None:
@@ -29,7 +29,7 @@ class BobParameters:
     def get_our_signed_pre_key(self) -> ECKeyPair:
         return self._our_signed_pre_key
 
-    def get_our_one_time_pre_key(self) -> ECKeyPair | None:
+    def get_our_one_time_pre_key(self) -> ECKeyPair:
         return self._our_one_time_pre_key
 
     def get_their_identity_key(self) -> IdentityKey:

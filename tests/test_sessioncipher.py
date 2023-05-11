@@ -11,6 +11,7 @@ from omemo_dr.ratchet.ratchetingsession import RatchetingSession
 from omemo_dr.sessioncipher import SessionCipher
 from omemo_dr.state.sessionrecord import SessionRecord
 from omemo_dr.state.sessionstate import SessionState
+from omemo_dr.util.keyhelper import KeyHelper
 
 from .inmemorystore import InMemoryStore
 
@@ -87,6 +88,7 @@ class SessionCipherTest(unittest.TestCase):
         )
         bob_base_key = Curve.generate_key_pair()
         bob_ephemeral_key = bob_base_key
+        bob_one_time_pre_key = KeyHelper.generate_pre_keys(1, 1)[0]
 
         alice_parameters = AliceParameters(
             alice_identity_key,
@@ -94,14 +96,14 @@ class SessionCipherTest(unittest.TestCase):
             bob_identity_key.get_public_key(),
             bob_base_key.get_public_key(),
             bob_ephemeral_key.get_public_key(),
-            None,
+            bob_one_time_pre_key.get_key_pair().get_public_key(),
         )
 
         bob_parameters = BobParameters(
             bob_identity_key,
             bob_base_key,
             bob_ephemeral_key,
-            None,
+            bob_one_time_pre_key.get_key_pair(),
             alice_identity_key.get_public_key(),
             alice_base_key.get_public_key(),
         )

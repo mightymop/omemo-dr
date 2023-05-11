@@ -27,8 +27,7 @@ class RatchetingSession:
         sending_ratchet_key = Curve.generate_key_pair()
         secrets = bytearray()
 
-        if session_version >= 3:
-            secrets.extend(RatchetingSession.get_discontinuity_bytes())
+        secrets.extend(RatchetingSession.get_discontinuity_bytes())
 
         secrets.extend(
             Curve.calculate_agreement(
@@ -49,13 +48,12 @@ class RatchetingSession:
             )
         )
 
-        if session_version >= 3 and parameters.get_their_one_time_pre_key() is not None:
-            secrets.extend(
-                Curve.calculate_agreement(
-                    parameters.get_their_one_time_pre_key(),
-                    parameters.get_our_base_key().get_private_key(),
-                )
+        secrets.extend(
+            Curve.calculate_agreement(
+                parameters.get_their_one_time_pre_key(),
+                parameters.get_our_base_key().get_private_key(),
             )
+        )
 
         derived_keys = RatchetingSession.calculate_derived_keys(
             session_version, bytes(secrets)
@@ -84,8 +82,7 @@ class RatchetingSession:
 
         secrets = bytearray()
 
-        if session_version >= 3:
-            secrets.extend(RatchetingSession.get_discontinuity_bytes())
+        secrets.extend(RatchetingSession.get_discontinuity_bytes())
 
         secrets.extend(
             Curve.calculate_agreement(
@@ -108,13 +105,12 @@ class RatchetingSession:
         )
 
         our_one_time_pre_key = parameters.get_our_one_time_pre_key()
-        if session_version >= 3 and our_one_time_pre_key is not None:
-            secrets.extend(
-                Curve.calculate_agreement(
-                    parameters.get_their_base_key(),
-                    our_one_time_pre_key.get_private_key(),
-                )
+        secrets.extend(
+            Curve.calculate_agreement(
+                parameters.get_their_base_key(),
+                our_one_time_pre_key.get_private_key(),
             )
+        )
 
         derived_keys = RatchetingSession.calculate_derived_keys(
             session_version, bytes(secrets)

@@ -11,7 +11,7 @@ class HKDF:
     HASH_OUTPUT_SIZE = 32
 
     def __init__(self, session_version: int) -> None:
-        if session_version not in (2, 3, 4):
+        if session_version not in (3, 4):
             raise AssertionError("Unknown version: %s " % session_version)
 
         self._session_version = session_version
@@ -41,10 +41,7 @@ class HKDF:
         results = bytearray()
         remaining_bytes = output_size
 
-        for i in range(
-            self._get_iteration_start_offset(),
-            iterations + self._get_iteration_start_offset(),
-        ):
+        for i in range(1, iterations + 1):
             mac = hmac.new(prk, digestmod=hashlib.sha256)
             mac.update(mixin)
             mac.update(info)
@@ -58,8 +55,3 @@ class HKDF:
             remaining_bytes -= stepSize
 
         return bytes(results)
-
-    def _get_iteration_start_offset(self) -> int:
-        if self._session_version == 2:
-            return 0
-        return 1

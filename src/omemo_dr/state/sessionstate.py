@@ -48,8 +48,7 @@ class SessionState:
         self._session_structure.sessionVersion = version
 
     def get_session_version(self) -> int:
-        session_version = self._session_structure.sessionVersion
-        return 2 if session_version == 0 else session_version
+        return self._session_structure.sessionVersion
 
     def set_remote_identity_key(self, identity_key: IdentityKey) -> None:
         self._session_structure.remoteIdentityPublic = identity_key.serialize()
