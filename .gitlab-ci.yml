@@ -18,11 +18,10 @@ test-pyright:
     - changes:
       - "**/*.py"
   script:
-    - npm install pyright@1.1.292
+    - npm install pyright@1.1.307
     - node_modules/.bin/pyright --version
     - node_modules/.bin/pyright
   interruptible: true
-  allow_failure: true
 
 test-ruff:
   stage: test
