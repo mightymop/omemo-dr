@@ -14,7 +14,7 @@ from ..kdf.hkdf import HKDF
 from ..kdf.messagekeys import MessageKeys
 from ..ratchet.chainkey import ChainKey
 from ..ratchet.rootkey import RootKey
-from . import storageprotos_pb2 as storageprotos
+from . import storage_pb2
 
 
 class SessionState:
@@ -23,12 +23,12 @@ class SessionState:
     ) -> None:
         if session is None:
             self._session_structure = cast(
-                SessionStructureProto, storageprotos.SessionStructure()
+                SessionStructureProto, storage_pb2.SessionStructure()  # pyright: ignore
             )
 
         elif isinstance(session, SessionState):
             self._session_structure = cast(
-                SessionStructureProto, storageprotos.SessionStructure()
+                SessionStructureProto, storage_pb2.SessionStructure()  # pyright: ignore
             )
             self._session_structure.CopyFrom(session.get_structure())
 
@@ -135,7 +135,7 @@ class SessionState:
 
         chain = cast(
             ChainStructureProto,
-            storageprotos.SessionStructure.Chain(),  # pyright: ignore
+            storage_pb2.SessionStructure.Chain(),  # pyright: ignore
         )
         chain.senderRatchetKey = sender_ratchet_key.serialize()
         chain.chainKey.key = chain_key.get_key()

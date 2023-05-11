@@ -13,7 +13,7 @@ from ..exceptions import InvalidKeyException
 from ..exceptions import InvalidMessageException
 from ..identitykey import IdentityKey
 from ..util.byteutil import ByteUtil
-from . import whisperprotos_pb2 as whisperprotos
+from . import whisper_pb2
 from .ciphertextmessage import CiphertextMessage
 
 MAC_LENGTH = 8
@@ -48,7 +48,9 @@ class WhisperMessage(CiphertextMessage):
     ) -> WhisperMessage:
         version = ByteUtil.ints_to_byte_high_and_low(message_version, message_version)
 
-        message = cast(WhisperMessageProto, whisperprotos.WhisperMessage())
+        message = cast(
+            WhisperMessageProto, whisper_pb2.WhisperMessage()  # pyright: ignore
+        )
         message.ratchetKey = ec_public_key_sender_ratchet_key.serialize()
         message.counter = counter
         message.previousCounter = previous_counter
@@ -87,7 +89,9 @@ class WhisperMessage(CiphertextMessage):
         if version != 3:
             raise InvalidMessageException("Unknown version: %s" % version)
 
-        whisper_message = cast(WhisperMessageProto, whisperprotos.WhisperMessage())
+        whisper_message = cast(
+            WhisperMessageProto, whisper_pb2.WhisperMessage()  # pyright: ignore
+        )
         whisper_message.ParseFromString(message)
 
         if not whisper_message.ciphertext or not whisper_message.ratchetKey:

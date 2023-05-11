@@ -6,7 +6,7 @@ import google.protobuf.message
 
 from ..ecc.curve import Curve
 from ..ecc.eckeypair import ECKeyPair
-from .storageprotos_pb2 import SignedPreKeyRecordStructure
+from .storage_pb2 import SignedPreKeyRecordStructure  # pyright: ignore
 
 
 class SignedPreKeyRecord:

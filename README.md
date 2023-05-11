@@ -63,6 +63,8 @@ deliver(message.serialize())
 
 ## Generating protobuf files
 
-Download the protobuf-compiler and execute
+Download the protobuf-compiler > 3.19 and execute
 
-`protoc -I=omemo_dr/protobuf --python_out=omemo_dr/protobuf OMEMO.proto WhisperTextProtocol.proto LocalStorageProtocol.proto`
+`protoc -I=src/omemo_dr/protobuf --python_out=src/omemo_dr/protocol omemo.proto whisper.proto`
+
+`protoc -I=src/omemo_dr/protobuf --python_out=src/omemo_dr/state storage.proto`

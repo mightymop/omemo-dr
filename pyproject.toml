@@ -60,8 +60,8 @@ exclude = [
   "build",
   "node_modules",
   "src/omemo_dr/protocol/omemo_pb2.py",
-  "src/omemo_dr/protocol/whisperprotos_pb2.py",
-  "src/omemo_dr/state/storageprotos_pb2.py",
+  "src/omemo_dr/protocol/whisper_pb2.py",
+  "src/omemo_dr/state/storage_pb2.py",
 ]
 
 [tool.ruff]

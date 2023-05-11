@@ -7,7 +7,7 @@ import google.protobuf.message
 from .ecc.curve import Curve
 from .ecc.djbec import DjbECPrivateKey
 from .identitykey import IdentityKey
-from .state.storageprotos_pb2 import IdentityKeyPairStructure
+from .state import storage_pb2
 
 
 class IdentityKeyPair:
@@ -20,7 +20,10 @@ class IdentityKeyPair:
         identity_key_public_key: IdentityKey,
         ec_private_key: DjbECPrivateKey,
     ) -> IdentityKeyPair:
-        structure = cast(IdentityKeyPairStructureProto, IdentityKeyPairStructure())
+        structure = cast(
+            IdentityKeyPairStructureProto,
+            storage_pb2.IdentityKeyPairStructure(),  # pyright: ignore
+        )
 
         structure.publicKey = identity_key_public_key.serialize()
         structure.privateKey = ec_private_key.serialize()
@@ -29,7 +32,10 @@ class IdentityKeyPair:
 
     @classmethod
     def from_bytes(cls, serialized: bytes) -> IdentityKeyPair:
-        structure = cast(IdentityKeyPairStructureProto, IdentityKeyPairStructure())
+        structure = cast(
+            IdentityKeyPairStructureProto,
+            storage_pb2.IdentityKeyPairStructure(),  # pyright: ignore
+        )
         structure.ParseFromString(serialized)
         return cls(structure)
 

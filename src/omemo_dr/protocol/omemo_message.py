@@ -13,7 +13,7 @@ from ..exceptions import InvalidKeyException
 from ..exceptions import InvalidMessageException
 from ..identitykey import IdentityKey
 from ..util.byteutil import ByteUtil
-from . import omemo_pb2 as omemoprotos
+from . import omemo_pb2
 from .ciphertextmessage import CiphertextMessage
 
 MAC_LENGTH = 16
@@ -46,7 +46,9 @@ class OMEMOMessage(CiphertextMessage):
         sender_identity_key: IdentityKey,
         receiver_identity_key: IdentityKey,
     ) -> OMEMOMessage:
-        omemo_message = cast(OMEMOMessageProto, omemoprotos.OMEMOMessage())
+        omemo_message = cast(
+            OMEMOMessageProto, omemo_pb2.OMEMOMessage()  # pyright: ignore
+        )
 
         omemo_message.dh_pub = ec_public_key_sender_ratchet_key.serialize()
         omemo_message.n = counter
@@ -59,7 +61,8 @@ class OMEMOMessage(CiphertextMessage):
         )
 
         authenticated_message = cast(
-            OMEMOAuthenticatedMessageProto, omemoprotos.OMEMOAuthenticatedMessage()
+            OMEMOAuthenticatedMessageProto,
+            omemo_pb2.OMEMOAuthenticatedMessage(),  # pyright: ignore
         )
         authenticated_message.mac = mac
         authenticated_message.message = omemo_message
@@ -76,14 +79,17 @@ class OMEMOMessage(CiphertextMessage):
     @classmethod
     def from_bytes(cls, serialized: bytes) -> OMEMOMessage:
         authenticated_message = cast(
-            OMEMOAuthenticatedMessageProto, omemoprotos.OMEMOAuthenticatedMessage()
+            OMEMOAuthenticatedMessageProto,
+            omemo_pb2.OMEMOAuthenticatedMessage(),  # pyright: ignore
         )
         try:
             authenticated_message.ParseFromString(serialized)
         except google.protobuf.message.DecodeError as error:
             raise InvalidMessageException(str(error))
 
-        omemo_message = cast(OMEMOMessageProto, omemoprotos.OMEMOMessage())
+        omemo_message = cast(
+            OMEMOMessageProto, omemo_pb2.OMEMOMessage()  # pyright: ignore
+        )
 
         try:
             omemo_message.ParseFromString(authenticated_message.message)

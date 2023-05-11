@@ -12,7 +12,7 @@ from ..exceptions import InvalidMessageException
 from ..exceptions import InvalidVersionException
 from ..identitykey import IdentityKey
 from ..util.byteutil import ByteUtil
-from . import whisperprotos_pb2 as whisperprotos
+from . import whisper_pb2
 from .ciphertextmessage import CiphertextMessage
 from .whispermessage import WhisperMessage
 
@@ -50,7 +50,8 @@ class PreKeyWhisperMessage(CiphertextMessage):
         whisper_message: WhisperMessage,
     ) -> PreKeyWhisperMessage:
         prekey_message = cast(
-            PreKeyWhisperMessageProto, whisperprotos.PreKeyWhisperMessage()
+            PreKeyWhisperMessageProto,
+            whisper_pb2.PreKeyWhisperMessage(),  # pyright: ignore
         )
         prekey_message.signedPreKeyId = signed_pre_key_id
         prekey_message.preKeyId = pre_key_id
@@ -83,7 +84,8 @@ class PreKeyWhisperMessage(CiphertextMessage):
                 raise InvalidVersionException("Unknown version %s" % version)
 
             pre_key_whisper_message = cast(
-                PreKeyWhisperMessageProto, whisperprotos.PreKeyWhisperMessage()
+                PreKeyWhisperMessageProto,
+                whisper_pb2.PreKeyWhisperMessage(),  # pyright: ignore
             )
             pre_key_whisper_message.ParseFromString(serialized[1:])
 

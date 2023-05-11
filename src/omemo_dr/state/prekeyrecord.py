@@ -6,7 +6,7 @@ import google.protobuf.message
 
 from ..ecc.curve import Curve
 from ..ecc.eckeypair import ECKeyPair
-from .storageprotos_pb2 import PreKeyRecordStructure
+from . import storage_pb2
 
 
 class PreKeyRecord:
@@ -19,7 +19,10 @@ class PreKeyRecord:
         _id: int,
         ec_key_pair: ECKeyPair,
     ) -> PreKeyRecord:
-        structure = cast(PreKeyRecordStructureProto, PreKeyRecordStructure())
+        structure = cast(
+            PreKeyRecordStructureProto,
+            storage_pb2.PreKeyRecordStructure(),  # pyright: ignore
+        )
         structure.id = _id
         structure.publicKey = ec_key_pair.get_public_key().serialize()
         structure.privateKey = ec_key_pair.get_private_key().serialize()
@@ -27,7 +30,10 @@ class PreKeyRecord:
 
     @classmethod
     def from_bytes(cls, serialized: bytes) -> PreKeyRecord:
-        record = cast(PreKeyRecordStructureProto, PreKeyRecordStructure())
+        record = cast(
+            PreKeyRecordStructureProto,
+            storage_pb2.PreKeyRecordStructure(),  # pyright: ignore
+        )
         record.ParseFromString(serialized)
         return cls(record)
 

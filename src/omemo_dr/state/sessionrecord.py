@@ -5,7 +5,7 @@ from typing import Optional
 
 import google.protobuf.message
 
-from . import storageprotos_pb2 as storageprotos
+from . import storage_pb2
 from .sessionstate import SessionState
 from .sessionstate import SessionStructureProto
 
@@ -24,7 +24,9 @@ class SessionRecord:
             self._fresh = False
 
         elif serialized:
-            record = cast(RecordStructureProto, storageprotos.RecordStructure())
+            record = cast(
+                RecordStructureProto, storage_pb2.RecordStructure()  # pyright: ignore
+            )
             record.ParseFromString(serialized)
             self._session_state = SessionState(record.currentSession)
             self._fresh = False
@@ -76,7 +78,9 @@ class SessionRecord:
         previous_structures = [
             previous_state.get_structure() for previous_state in self._previous_states
         ]
-        record = cast(RecordStructureProto, storageprotos.RecordStructure())
+        record = cast(
+            RecordStructureProto, storage_pb2.RecordStructure()  # pyright: ignore
+        )
         record.currentSession.MergeFrom(self._session_state.get_structure())
         record.previousSessions.extend(previous_structures)
 

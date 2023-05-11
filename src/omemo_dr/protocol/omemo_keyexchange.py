@@ -10,7 +10,7 @@ from ..ecc.ec import ECPublicKey
 from ..exceptions import InvalidKeyException
 from ..exceptions import InvalidMessageException
 from ..identitykey import IdentityKey
-from . import omemo_pb2 as omemoprotos
+from . import omemo_pb2
 from .ciphertextmessage import CiphertextMessage
 from .omemo_message import OMEMOMessage
 
@@ -47,7 +47,9 @@ class OMEMOKeyExchange(CiphertextMessage):
         identity_key: IdentityKey,
         omemo_message: OMEMOMessage,
     ) -> OMEMOKeyExchange:
-        key_exchange = cast(OMEMOKeyExchangeProto, omemoprotos.OMEMOKeyExchange())
+        key_exchange = cast(
+            OMEMOKeyExchangeProto, omemo_pb2.OMEMOKeyExchange()  # pyright: ignore
+        )
         key_exchange.pk_id = pre_key_id
         key_exchange.spk_id = signed_pre_key_id
         key_exchange.ik = identity_key.serialize()
@@ -70,7 +72,9 @@ class OMEMOKeyExchange(CiphertextMessage):
     @classmethod
     def from_bytes(cls, serialized: bytes) -> OMEMOKeyExchange:
         try:
-            key_exchange = cast(OMEMOKeyExchangeProto, omemoprotos.OMEMOKeyExchange())
+            key_exchange = cast(
+                OMEMOKeyExchangeProto, omemo_pb2.OMEMOKeyExchange()  # pyright: ignore
+            )
             key_exchange.ParseFromString(serialized)
 
             if (
