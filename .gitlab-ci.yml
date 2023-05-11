@@ -18,6 +18,7 @@ test-pyright:
     - changes:
       - "**/*.py"
   script:
+    - pip install .
     - npm install pyright@1.1.307
     - node_modules/.bin/pyright --version
     - node_modules/.bin/pyright
