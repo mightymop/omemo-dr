@@ -1,3 +1,25 @@
+omemo-dr 0.99.2 (13 May 2023)
+
+  New
+
+  * Add OMEMOSessionManager.set_trust()
+  * Add OMEMOSessionManager.delete_session()
+  * Add get_our_identity()
+  * Add get_identity_infos()
+
+  Improvements
+
+  * Improve logging
+
+  Change
+
+  * Raise protobuf version to >= 4.21
+  * Don’t allow direct storage access
+  * Replace has_trusted_keys()
+  * Rename OMEMOSession class
+  * Replace "own" with "our"
+  * Replace registration_id with device_id
+
 omemo-dr 0.99.1 (03 May 2023)
 
   New
