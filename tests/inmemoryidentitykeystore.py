@@ -14,7 +14,7 @@ class InMemoryIdentityKeyStore:
             IdentityKey(identity_key_pair_keys.get_public_key()),
             identity_key_pair_keys.get_private_key(),
         )
-        self.our_device_id = KeyHelper.generate_device_id()
+        self.our_device_id = KeyHelper.get_random_int()
 
     def get_identity_key_pair(self) -> IdentityKeyPair:
         return self.identity_key_pair

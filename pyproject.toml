@@ -121,6 +121,7 @@ ignore = [
   "RUF001", # AmbiguousUnicodeCharacterString
   "S101",   # Use of `assert` detected
   "S110", # `try`-`except`-`pass` detected, consider logging the exception
+  "S311", # Standard pseudo-random generators are not suitable for cryptographic purposes
   "SIM108", # Use ternary operator
   "SIM110", # Use any()` instead of `for` loop
   "SIM118", # Don’t use .keys()

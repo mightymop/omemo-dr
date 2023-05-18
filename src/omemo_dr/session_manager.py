@@ -71,11 +71,11 @@ class OMEMOSessionManager(Observable):
 
     def _generate_keys(self) -> int:
         identity_key_pair = KeyHelper.generate_identity_key_pair()
-        our_device_id = KeyHelper.get_random_sequence(2147483647)
+        our_device_id = KeyHelper.get_random_int()
         self._storage.set_our_identity(our_device_id, identity_key_pair)
 
         signed_pre_key = KeyHelper.generate_signed_pre_key(
-            identity_key_pair, KeyHelper.get_random_sequence(65536)
+            identity_key_pair, KeyHelper.get_random_int()
         )
         self._storage.store_signed_pre_key(signed_pre_key.get_id(), signed_pre_key)
 

@@ -1,8 +1,6 @@
 from __future__ import annotations
 
-import binascii
-import math
-import os
+import random
 import time
 
 from ..ecc.curve import Curve
@@ -27,20 +25,8 @@ class KeyHelper:
         return identity_key_pair
 
     @staticmethod
-    def generate_device_id() -> int:
-        """
-        Generate a registration ID.  Clients should only do this once,
-        at install time.
-        """
-        regId = KeyHelper.get_random_sequence()
-        return regId
-
-    @staticmethod
-    def get_random_sequence(max: int = 4294967296) -> int:
-        size = int(math.log(max) / math.log(2)) / 8
-        rand = os.urandom(int(size))
-        randh = binascii.hexlify(rand)
-        return int(randh, 16)
+    def get_random_int() -> int:
+        return random.randint(1, 2**31 - 1)
 
     @staticmethod
     def generate_pre_keys(start: int, count: int) -> list[PreKeyRecord]:
