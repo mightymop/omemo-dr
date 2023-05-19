@@ -88,7 +88,7 @@ deploy-pypi:
   rules:
     - if: '$CI_COMMIT_TAG'
   script:
-    - twine upload --username=__token__ --password='$PYPI_TOKEN' dist/*
+    - twine upload --username=__token__ --password=$PYPI_TOKEN dist/*
 
 deploy-debian-nightly:
   image: omemo-dr-deploy:latest
@@ -110,7 +110,7 @@ deploy-debian-nightly:
       release-helper deploy-to-ftp \
         --host=$FTP_HOST \
         --user=$FTP_USER \
-        --password='$FTP_PASS' \
+        --password=$FTP_PASS \
         --directory=debian/omemo-dr/"$(date +'%Y%m%d')" \
         debian_build
 
@@ -124,6 +124,6 @@ publish-release:
     - >
       release-helper create-release \
         $CI_PROJECT_ID \
-        '$CI_JOB_TOKEN' \
+        $CI_JOB_TOKEN \
         --version=${CI_COMMIT_TAG:1} \
         --tag=${CI_COMMIT_TAG}
