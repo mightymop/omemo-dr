@@ -73,3 +73,7 @@ class InvalidMessage(Exception):
 
 class DuplicateMessage(Exception):
     pass
+
+
+class BundleValidationError(Exception):
+    pass
