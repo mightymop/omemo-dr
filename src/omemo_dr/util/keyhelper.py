@@ -3,12 +3,12 @@ from __future__ import annotations
 import random
 import time
 
+from ..const import MAX_INT
 from ..ecc.curve import Curve
 from ..identitykey import IdentityKey
 from ..identitykeypair import IdentityKeyPair
 from ..state.prekeyrecord import PreKeyRecord
 from ..state.signedprekeyrecord import SignedPreKeyRecord
-from .medium import Medium
 
 
 class KeyHelper:
@@ -26,7 +26,7 @@ class KeyHelper:
 
     @staticmethod
     def get_random_int() -> int:
-        return random.randint(1, 2**31 - 1)
+        return random.randint(1, MAX_INT)
 
     @staticmethod
     def generate_pre_keys(start: int, count: int) -> list[PreKeyRecord]:
@@ -41,7 +41,7 @@ class KeyHelper:
         results: list[PreKeyRecord] = []
         start -= 1
         for i in range(0, count):
-            pre_key_id = ((start + i) % (Medium.MAX_VALUE - 1)) + 1
+            pre_key_id = ((start + i) % MAX_INT) + 1
             results.append(PreKeyRecord.new(pre_key_id, Curve.generate_key_pair()))
 
         return results
