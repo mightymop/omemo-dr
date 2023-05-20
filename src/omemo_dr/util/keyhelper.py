@@ -60,3 +60,7 @@ class KeyHelper:
         )
 
         return spk
+
+    @staticmethod
+    def get_next_signed_pre_key_id(current_id: int) -> int:
+        return current_id % MAX_INT + 1

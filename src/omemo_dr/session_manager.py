@@ -380,13 +380,12 @@ class OMEMOSessionManager(Observable):
 
         # if spk_cycle_seconds is reached, generate a new SignedPreKey
         now = int(time.time())
-        timestamp = self._storage.get_signed_pre_key_timestamp(
-            self._storage.get_current_signed_pre_key_id()
-        )
+        current_spk_id = self._storage.get_current_signed_pre_key_id()
+        timestamp = self._storage.get_signed_pre_key_timestamp(current_spk_id)
 
         if int(timestamp) < now - self._config.spk_cycle_seconds:
             spk = KeyHelper.generate_signed_pre_key(
-                ik_pair, self._storage.get_next_signed_pre_key_id()
+                ik_pair, KeyHelper.get_next_signed_pre_key_id(current_spk_id)
             )
             self._storage.store_signed_pre_key(spk.get_id(), spk)
             self._log.debug("Cycled SignedPreKey")

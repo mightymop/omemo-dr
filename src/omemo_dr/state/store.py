@@ -117,10 +117,6 @@ class Store:
         pass
 
     @abc.abstractmethod
-    def get_next_signed_pre_key_id(self) -> int:
-        pass
-
-    @abc.abstractmethod
     def get_signed_pre_key_timestamp(self, signed_pre_key_id: int) -> int:
         pass
 
