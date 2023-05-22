@@ -1,3 +1,14 @@
+omemo-dr 0.99.3 (20 May 2023)
+
+  Improvements
+
+  * Add more validation for bundle
+
+  Change
+
+  * Remove medium module
+  * Make get_next_signed_pre_key_id() a helper method
+
 omemo-dr 0.99.2 (13 May 2023)
 
   New
