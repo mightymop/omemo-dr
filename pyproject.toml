@@ -27,7 +27,7 @@ dynamic = ["version"]
 
 [project.optional-dependencies]
 dev = [
-  "ruff>=0.0.254",
+  "ruff>=0.0.267",
   "codespell[toml]>=2.2.4",
   "black>=23.1.0"
 ]
