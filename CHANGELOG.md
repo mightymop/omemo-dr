@@ -1,3 +1,7 @@
+omemo-dr 1.0.0 (26 May 2023)
+
+  * No changes
+
 omemo-dr 0.99.3 (20 May 2023)
 
   Improvements
