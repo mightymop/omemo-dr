@@ -1,3 +1,9 @@
+omemo-dr 1.0.1 (08 Nov 2023)
+
+  Improvements
+
+  * PreKeyBundle: Allow 0 for signed pre key
+
 omemo-dr 1.0.0 (26 May 2023)
 
   * No changes
