@@ -53,7 +53,8 @@ class PreKeyBundle:
         if not 1 <= prekey["id"] <= MAX_INT:
             raise BundleValidationError("Prekey id out of range")
 
-        if not 1 <= bundle.spk["id"] <= MAX_INT:
+        if not 0 <= bundle.spk["id"] <= MAX_INT:
+            # Allow 0 to stay backwards compatible
             raise BundleValidationError("Signed pre key id out of range")
 
         return cls(
