@@ -71,13 +71,14 @@ build-unix:
   dependencies: []
   script:
     - python3 -m build
-    - release-helper build-debian-pkg --pkgprefix=python3 "$(find dist/omemo_dr-*.tar.gz)" 1
+    - .ci/rename.py "$(find dist/omemo_dr-*.tar.gz)" omemo_dr omemo-dr
+    - release-helper build-debian-pkg --pkgprefix=python3 "$(find dist/omemo-dr-*.tar.gz)" 1
 
   artifacts:
     name: "omemo-dr-$CI_COMMIT_SHA"
     expire_in: 1 week
     paths:
-      - dist/omemo_dr-*.tar.gz
+      - dist/omemo-dr-*.tar.gz
       - debian_build/*
 
 deploy-pypi:
