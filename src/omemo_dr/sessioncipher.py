@@ -2,11 +2,8 @@ from __future__ import annotations
 
 from typing import Union
 
-from cryptography.hazmat.backends import default_backend
-from cryptography.hazmat.primitives.ciphers import algorithms
-from cryptography.hazmat.primitives.ciphers import Cipher
-from cryptography.hazmat.primitives.ciphers import modes
-
+from .aes import aes_cbc_decrypt
+from .aes import aes_cbc_encrypt
 from .ecc.curve import Curve
 from .ecc.djbec import CurvePublicKey
 from .exceptions import DuplicateMessageException
@@ -226,50 +223,15 @@ class SessionCipher:
         return chain_key.get_message_keys()
 
     def get_ciphertext(
-        self, version: int, message_keys: MessageKeys, plain_text: bytes
+        self, version: int, message_keys: MessageKeys, plaintext: bytes
     ) -> bytes:
-        cipher = AESCipher(message_keys.get_cipher_key(), message_keys.get_iv())
-        return cipher.encrypt(plain_text)
-
-    def get_plaintext(
-        self, version: int, message_keys: MessageKeys, cipher_text: bytes
-    ) -> bytes:
-        cipher = AESCipher(message_keys.get_cipher_key(), message_keys.get_iv())
-        return cipher.decrypt(cipher_text)
-
-
-class AESCipher:
-    def __init__(self, key: bytes, iv: bytes) -> None:
-        self._key = key
-        self._iv = iv
-        self._cipher = Cipher(
-            algorithms.AES(key), modes.CBC(iv), backend=default_backend()
+        return aes_cbc_encrypt(
+            message_keys.get_cipher_key(), message_keys.get_iv(), plaintext
         )
 
-    def unpad(self, data: bytes) -> bytes:
-        unpad_length = data[-1]
-        if isinstance(unpad_length, int):  # pyright: ignore
-            cmp = bytes([data[-unpad_length]] * unpad_length)
-        else:
-            raise AssertionError("unpad_length is not integer")
-            # unpad_length = ord(unpad_length)
-            # cmp = data[-unpad_length] * unpad_length
-        if data[-unpad_length:] != cmp:
-            raise ValueError("Data not properly padded \n %s" % data)
-
-        return data[0:-unpad_length]
-
-    def pad(self, s: bytes) -> bytes:
-        return s + ((16 - len(s) % 16) * chr(16 - len(s) % 16)).encode()
-
-    def encrypt(self, raw: bytes) -> bytes:
-        raw_padded = self.pad(raw)
-        encryptor = self._cipher.encryptor()
-        try:
-            return encryptor.update(raw_padded) + encryptor.finalize()
-        except ValueError:
-            raise
-
-    def decrypt(self, enc: bytes) -> bytes:
-        decryptor = self._cipher.decryptor()
-        return self.unpad(decryptor.update(enc) + decryptor.finalize())
+    def get_plaintext(
+        self, version: int, message_keys: MessageKeys, ciphertext: bytes
+    ) -> bytes:
+        return aes_cbc_decrypt(
+            message_keys.get_cipher_key(), message_keys.get_iv(), ciphertext
+        )
