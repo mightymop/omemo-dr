@@ -10,7 +10,6 @@ from ..ecc.curve import Curve
 from ..ecc.djbec import CurvePublicKey
 from ..ecc.eckeypair import ECKeyPair
 from ..identitykeypair import IdentityKey
-from ..kdf.hkdf import HKDF
 from ..kdf.messagekeys import MessageKeys
 from ..ratchet.chainkey import ChainKey
 from ..ratchet.rootkey import RootKey
@@ -72,7 +71,6 @@ class SessionState:
     def get_root_key(self) -> RootKey:
         return RootKey(
             self.get_session_version(),
-            HKDF(self.get_session_version()),
             self._session_structure.rootKey,
         )
 
@@ -126,7 +124,6 @@ class SessionState:
 
         return ChainKey(
             self.get_session_version(),
-            HKDF(self.get_session_version()),
             receiver_chain.chainKey.key,
             receiver_chain.chainKey.index,
         )
@@ -167,7 +164,6 @@ class SessionState:
         chain_key_structure = self._session_structure.senderChain.chainKey
         return ChainKey(
             self.get_session_version(),
-            HKDF(self.get_session_version()),
             chain_key_structure.key,
             chain_key_structure.index,
         )

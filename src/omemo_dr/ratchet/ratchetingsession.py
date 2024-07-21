@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from ..ecc.curve import Curve
 from ..ecc.djbec import CurvePublicKey
-from ..kdf.hkdf import HKDF
+from ..kdf import hkdf
 from ..state.sessionstate import SessionState
 from ..util.byteutil import ByteUtil
 from .aliceparameters import AliceParameters
@@ -132,14 +132,18 @@ class RatchetingSession:
             domain_separator = "WhisperText"
         else:
             domain_separator = "OMEMO Payload"
-        kdf = HKDF(session_version)
-        derived_secret_bytes = kdf.derive_secrets(
-            master_secret, domain_separator.encode(), 64
+
+        derived_secret_bytes = hkdf.derive(
+            input_key_material=master_secret,
+            length=64,
+            salt=bytes(32),
+            info=domain_separator.encode(),
         )
         derived_secrets = ByteUtil.split(derived_secret_bytes, 32, 32)
+
         return RatchetingSession.DerivedKeys(
-            RootKey(session_version, kdf, derived_secrets[0]),
-            ChainKey(session_version, kdf, derived_secrets[1], 0),
+            RootKey(session_version, derived_secrets[0]),
+            ChainKey(session_version, derived_secrets[1], 0),
         )
 
     @staticmethod

@@ -1,6 +1,6 @@
 import unittest
 
-from omemo_dr.kdf.hkdf import HKDF
+from omemo_dr.kdf import hkdf
 
 
 class HKDFTest(unittest.TestCase):
@@ -99,7 +99,12 @@ class HKDFTest(unittest.TestCase):
             ]
         )
 
-        actual_output = HKDF(3).derive_secrets(ikm, info, 42, salt=salt)
+        actual_output = hkdf.derive(
+            input_key_material=ikm,
+            length=42,
+            salt=salt,
+            info=info,
+        )
         self.assertEqual(okm, actual_output)
 
     def test_vector_long_v3(self):
@@ -445,5 +450,11 @@ class HKDFTest(unittest.TestCase):
             ]
         )
 
-        actual_output = HKDF(3).derive_secrets(ikm, info, 82, salt=salt)
+        actual_output = hkdf.derive(
+            input_key_material=ikm,
+            length=82,
+            salt=salt,
+            info=info,
+        )
+
         self.assertEqual(okm, actual_output)
