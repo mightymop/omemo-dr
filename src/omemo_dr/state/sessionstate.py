@@ -71,7 +71,9 @@ class SessionState:
 
     def get_root_key(self) -> RootKey:
         return RootKey(
-            HKDF(self.get_session_version()), self._session_structure.rootKey
+            self.get_session_version(),
+            HKDF(self.get_session_version()),
+            self._session_structure.rootKey,
         )
 
     def set_root_key(self, root_key: RootKey) -> None:
@@ -123,6 +125,7 @@ class SessionState:
         assert receiver_chain is not None
 
         return ChainKey(
+            self.get_session_version(),
             HKDF(self.get_session_version()),
             receiver_chain.chainKey.key,
             receiver_chain.chainKey.index,
@@ -163,6 +166,7 @@ class SessionState:
     def get_sender_chain_key(self) -> ChainKey:
         chain_key_structure = self._session_structure.senderChain.chainKey
         return ChainKey(
+            self.get_session_version(),
             HKDF(self.get_session_version()),
             chain_key_structure.key,
             chain_key_structure.index,

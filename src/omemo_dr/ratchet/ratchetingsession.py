@@ -138,7 +138,8 @@ class RatchetingSession:
         )
         derived_secrets = ByteUtil.split(derived_secret_bytes, 32, 32)
         return RatchetingSession.DerivedKeys(
-            RootKey(kdf, derived_secrets[0]), ChainKey(kdf, derived_secrets[1], 0)
+            RootKey(session_version, kdf, derived_secrets[0]),
+            ChainKey(session_version, kdf, derived_secrets[1], 0),
         )
 
     @staticmethod

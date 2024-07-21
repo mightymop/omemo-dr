@@ -9,7 +9,8 @@ from .chainkey import ChainKey
 
 
 class RootKey:
-    def __init__(self, kdf: HKDF, key: bytes) -> None:
+    def __init__(self, session_version: int, kdf: HKDF, key: bytes) -> None:
+        self._session_version = session_version
         self._kdf = kdf
         self._key = key
 
@@ -21,10 +22,12 @@ class RootKey:
         ec_public_key_their_ratchet_key: CurvePublicKey,
         ec_key_pair_our_ratchet_key: ECKeyPair,
     ) -> tuple[RootKey, ChainKey]:
-        if self._kdf.get_session_version() <= 3:
+        if self._session_version == 3:
             domain_separator = "WhisperRatchet"
-        else:
+        elif self._session_version == 4:
             domain_separator = "OMEMO Root Chain"
+        else:
+            raise ValueError("Invalid session version: %s", self._session_version)
 
         shared_secret = Curve.calculate_agreement(
             ec_public_key_their_ratchet_key,
@@ -39,6 +42,10 @@ class RootKey:
         )
 
         derived_secrets = DerivedRootSecrets(derived_secret_bytes)
-        new_root_key = RootKey(self._kdf, derived_secrets.get_root_key())
-        new_chain_key = ChainKey(self._kdf, derived_secrets.get_chain_key(), 0)
+        new_root_key = RootKey(
+            self._session_version, self._kdf, derived_secrets.get_root_key()
+        )
+        new_chain_key = ChainKey(
+            self._session_version, self._kdf, derived_secrets.get_chain_key(), 0
+        )
         return (new_root_key, new_chain_key)

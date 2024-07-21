@@ -12,7 +12,8 @@ CHAIN_KEY_SEED = bytes([0x02])
 
 
 class ChainKey:
-    def __init__(self, kdf: HKDF, key: bytes, index: int) -> None:
+    def __init__(self, session_version: int, kdf: HKDF, key: bytes, index: int) -> None:
+        self._session_version = session_version
         self._kdf = kdf
         self._key = key
         self._index = index
@@ -25,13 +26,15 @@ class ChainKey:
 
     def get_next_chain_key(self) -> ChainKey:
         nextKey = self.get_base_material(CHAIN_KEY_SEED)
-        return ChainKey(self._kdf, nextKey, self._index + 1)
+        return ChainKey(self._session_version, self._kdf, nextKey, self._index + 1)
 
     def get_message_keys(self) -> MessageKeys:
-        if self._kdf.get_session_version() <= 3:
+        if self._session_version == 3:
             domain_separator = "WhisperMessageKeys"
-        else:
+        elif self._session_version == 4:
             domain_separator = "OMEMO Message Key Material"
+        else:
+            raise ValueError("Invalid session version: %s", self._session_version)
 
         input_key_material = self.get_base_material(MESSAGE_KEY_SEED)
         key_material_bytes = self._kdf.derive_secrets(
