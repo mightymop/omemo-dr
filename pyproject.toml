@@ -58,6 +58,7 @@ exclude = [
   "**/__pycache__",
   ".git",
   "build",
+  ".venv",
   "node_modules",
   "src/omemo_dr/protocol/omemo_pb2.py",
   "src/omemo_dr/protocol/whisper_pb2.py",
