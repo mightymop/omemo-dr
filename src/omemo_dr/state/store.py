@@ -13,9 +13,7 @@ from .sessionrecord import SessionRecord
 from .signedprekeyrecord import SignedPreKeyRecord
 
 
-class Store:
-    __metaclass__ = abc.ABCMeta
-
+class Store(abc.ABC):
     # Secret
 
     @abc.abstractmethod
