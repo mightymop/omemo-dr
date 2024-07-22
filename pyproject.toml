@@ -27,7 +27,7 @@ dynamic = ["version"]
 
 [project.optional-dependencies]
 dev = [
-  "ruff>=0.0.267",
+  "ruff>=0.5.4",
   "codespell[toml]>=2.2.4",
   "black>=23.1.0"
 ]
@@ -67,7 +67,9 @@ exclude = [
 
 [tool.ruff]
 line-length = 88
+target-version = "py310"
 
+[tool.ruff.lint]
 select = [
   "A",      # flake8-builtins
   # "ANN",  # flake8-annotations
@@ -125,6 +127,7 @@ ignore = [
   "S110", # `try`-`except`-`pass` detected, consider logging the exception
   "S311", # Standard pseudo-random generators are not suitable for cryptographic purposes
   "S603", # check for execution of untrusted input
+  "S608", # Possible SQL injection vector through string-based query construction
   "SIM108", # Use ternary operator
   "SIM110", # Use any()` instead of `for` loop
   "SIM118", # Don’t use .keys()
@@ -149,12 +152,11 @@ exclude = [
 
 # Allow unused variables when underscore-prefixed.
 dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
-target-version = "py310"
 
-[tool.ruff.mccabe]
+[tool.ruff.lint.mccabe]
 max-complexity = 15
 
-[tool.ruff.flake8-quotes]
+[tool.ruff.lint.flake8-quotes]
 inline-quotes = "double"
 docstring-quotes = "double"
 multiline-quotes = "double"

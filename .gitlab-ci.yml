@@ -41,8 +41,8 @@ test-ruff:
     - changes:
       - "**/*.py"
   script:
-    - pip3 install ruff==0.0.267
-    - ruff .
+    - pip3 install ruff==0.5.4
+    - ruff check .
   interruptible: true
 
 test-isort:
