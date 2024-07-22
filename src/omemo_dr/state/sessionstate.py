@@ -102,15 +102,13 @@ class SessionState:
         self, ec_publick_key_sender_ephemeral: CurvePublicKey
     ) -> Optional[tuple[ChainStructureProto, int]]:
         receiver_chains = self._session_structure.receiverChains
-        index = 0
-        for receiver_chain in receiver_chains:
+
+        for index, receiver_chain in enumerate(receiver_chains):
             chain_sender_ratchet_key = Curve.decode_point(
                 receiver_chain.senderRatchetKey
             )
             if chain_sender_ratchet_key == ec_publick_key_sender_ephemeral:
                 return (receiver_chain, index)
-
-            index += 1
 
     def get_receiver_chain_key(
         self, ec_public_key_sender_ephemeral: CurvePublicKey
