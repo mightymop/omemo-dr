@@ -14,7 +14,7 @@ repos:
         - tomli
 
   - repo: https://github.com/RobertCraigie/pyright-python
-    rev: v1.1.307
+    rev: v1.1.389
     hooks:
     - id: pyright
       pass_filenames: false
