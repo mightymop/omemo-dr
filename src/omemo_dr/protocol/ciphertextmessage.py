@@ -16,8 +16,8 @@ class CiphertextMessage(abc.ABC):
 
     @abc.abstractmethod
     def serialize(self) -> bytes:
-        return
+        return b""
 
     @abc.abstractmethod
     def get_type(self) -> int:
-        return
+        return 0
