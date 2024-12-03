@@ -1,18 +1,17 @@
 from __future__ import annotations
 
-from typing import Any
 from typing import Optional
 
 
 class ByteUtil:
     @staticmethod
-    def combine(*args: Any) -> bytes:
+    def combine(*args: int | list[int] | bytes | bytearray) -> bytes:
         baos = bytearray()
-        for a in args:
-            if isinstance(a, (list, bytearray, str, bytes)):
-                baos.extend(a)  # pyright: ignore
+        for v in args:
+            if isinstance(v, (list, bytes, bytearray)):
+                baos.extend(v)
             else:
-                baos.append(a)
+                baos.append(v)
 
         return bytes(baos)
 
@@ -43,5 +42,4 @@ class ByteUtil:
 
     @staticmethod
     def high_bits_to_int(value: int) -> int:
-        bit = ord(value) if type(value) is str else value
-        return (bit & 0xFF) >> 4
+        return (value & 0xFF) >> 4
